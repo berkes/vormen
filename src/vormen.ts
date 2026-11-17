@@ -46,7 +46,7 @@ export { Vector } from "./primitives/vector.ts";
 export { Point } from "./primitives/point.ts";
 
 // Path domain
-export { PathBuilder } from "./path/path.ts";
+export { PathBuilder } from "./path/path_builder.ts";
 export { RoundedPathBuilder } from "./path/rounded_path_builder.ts";
 
 // Grid domain

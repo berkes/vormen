@@ -1,7 +1,7 @@
 /**
  * Unit tests for PathBuilder.
  */
-import { PathBuilder } from "./path.ts";
+import { PathBuilder } from "./path_builder.ts";
 import { Point } from "../primitives/point.ts";
 import { assertEquals, assertNotStrictEquals, assertThrows } from "@std/assert";
 

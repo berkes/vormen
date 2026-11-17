@@ -172,21 +172,21 @@ Deno.test("build() with no rounding produces simple path", async (t) => {
   await t.assertSnapshot(result);
 });
 
-Deno.test("build() with single point and no rounding", async (t) => {
+Deno.test("build() with single point", async (t) => {
   const builder = new PathBuilder([p(5, 5)]);
   const result = builder.build();
 
   await t.assertSnapshot(result);
 });
 
-Deno.test("build() with two points and no rounding", async (t) => {
+Deno.test("build() with two points", async (t) => {
   const builder = new PathBuilder([p(0, 0), p(10, 10)]);
   const result = builder.build();
 
   await t.assertSnapshot(result);
 });
 
-Deno.test("build() with closed path and no rounding", async (t) => {
+Deno.test("build() with closed path", async (t) => {
   const builder = new PathBuilder([p(0, 0), p(10, 0), p(10, 10)]).withClosed(
     true,
   );

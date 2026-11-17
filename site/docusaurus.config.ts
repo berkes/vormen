@@ -1,7 +1,7 @@
 import { themes as prismThemes } from "prism-react-renderer";
 import type { Config } from "@docusaurus/types";
 import type * as Preset from "@docusaurus/preset-classic";
-import remarkVormen from "./plugins/remark-vormen";
+import remarkVormen from "./plugins/remark-vormen.ts";
 
 // GitHub Pages project site for berkes/vormen: https://berkes.github.io/vormen/
 // No custom domain for now. Pages is deployed from the "GitHub Actions" source,

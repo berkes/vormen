@@ -58,3 +58,63 @@ Deno.test("Random weighted() throws on an empty distribution", () => {
     "Total of operation distribution must be 1.0, got 0",
   );
 });
+
+Deno.test("Random weighted() returns items proportional to their weights regardless of order", () => {
+  const lowFirst = new Map<string, number>([
+    ["a", 0.3],
+    ["b", 0.7],
+  ]);
+  const highFirst = new Map<string, number>([
+    ["b", 0.7],
+    ["a", 0.3],
+  ]);
+
+  const countA = (distribution: Map<string, number>): number => {
+    const random = new Random("123");
+    let a = 0;
+    const draws = 10_000;
+    for (let i = 0; i < draws; i++) {
+      if (random.weighted(distribution) === "a") a++;
+    }
+    return a / draws;
+  };
+
+  assertAlmostEquals(countA(lowFirst), 0.3, 0.05);
+  assertAlmostEquals(countA(highFirst), 0.3, 0.05);
+});
+
+Deno.test("Random weighted() returns equally distributed items equally often", () => {
+  const distribution = new Map<string, number>([
+    ["a", 0.5],
+    ["b", 0.5],
+  ]);
+  const random = new Random("123");
+  const counts = new Map<string, number>();
+  const draws = 10_000;
+  for (let i = 0; i < draws; i++) {
+    const item = random.weighted(distribution);
+    counts.set(item, (counts.get(item) ?? 0) + 1);
+  }
+  assertAlmostEquals((counts.get("a") ?? 0) / draws, 0.5, 0.05);
+  assertAlmostEquals((counts.get("b") ?? 0) / draws, 0.5, 0.05);
+});
+
+Deno.test("Random weighted() does not prefer items based on their position", () => {
+  const itemCount = 10;
+  const distribution = new Map<string, number>();
+  for (let i = 0; i < itemCount; i++) {
+    distribution.set(`item${i}`, 1 / itemCount);
+  }
+
+  const random = new Random("123");
+  const counts = new Map<string, number>();
+  const draws = 10_000;
+  for (let i = 0; i < draws; i++) {
+    const item = random.weighted(distribution);
+    counts.set(item, (counts.get(item) ?? 0) + 1);
+  }
+
+  for (const item of distribution.keys()) {
+    assertAlmostEquals((counts.get(item) ?? 0) / draws, 1 / itemCount, 0.02);
+  }
+});

@@ -73,6 +73,7 @@ export class Drawing {
   private _width: number;
   private _height: number;
   private _margin: Margin;
+  private _maskMargin: boolean;
   private _backgroundColor: string;
   private _defs: Element[];
   private _metadata: Metadata | null;
@@ -87,6 +88,7 @@ export class Drawing {
     this._width = 0;
     this._height = 0;
     this._margin = Margin.ZERO;
+    this._maskMargin = true;
     this._backgroundColor = "transparent";
     this._defs = [];
     this._metadata = null;
@@ -116,6 +118,7 @@ export class Drawing {
     copy._width = this._width;
     copy._height = this._height;
     copy._margin = this._margin;
+    copy._maskMargin = this._maskMargin;
     copy._backgroundColor = this._backgroundColor;
     copy._defs = [...this._defs];
     copy._metadata = this._metadata;
@@ -186,11 +189,32 @@ export class Drawing {
 
   /**
    * Set the margin around the drawing.
+   * Hides elements outside of the margin with a mask.
+   * See `withSoftMargin()` for a version that does not mask.
    * @param margin Margin value or Margin instance
    */
   withMargin(margin: Margin | number): Drawing {
     this._warnIfLocked();
     const copy = this._copy();
+    copy._maskMargin = true;
+    if (typeof margin === "number") {
+      copy._margin = Margin.from(margin);
+    } else {
+      copy._margin = margin;
+    }
+    return copy;
+  }
+
+  /**
+   * Set the margin around the drawing.
+   * Contrary to `withMargin()` this does not add a mask that hides
+   * elements outside of the margin.
+   * @param margin Margin value or Margin instance
+   */
+  withSoftMargin(margin: Margin | number): Drawing {
+    this._warnIfLocked();
+    const copy = this._copy();
+    copy._maskMargin = false;
     if (typeof margin === "number") {
       copy._margin = Margin.from(margin);
     } else {
@@ -348,6 +372,17 @@ export class Drawing {
       translateX: margin.left,
       translateY: margin.top,
     });
+
+    if (this._maskMargin && this._margin !== Margin.ZERO) {
+      const maskRect = draw
+        .rect(this.width, this.height)
+        .fill("#ffffff")
+        .x(0)
+        .y(0)
+        .id("margin_mask_rect");
+      const mask = draw.mask().add(maskRect).id("margin_mask");
+      margin_group.maskWith(mask);
+    }
 
     // Print the caption as plottable pen-stroke paths in the margin strip.
     // x/y follow SVG text semantics: x is the left edge, y is the baseline,

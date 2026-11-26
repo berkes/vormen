@@ -38,6 +38,20 @@ export class Random {
     return this.next() < chance;
   }
 
+  /**
+   * Returns a random item from the distribution, weighted by its probability.
+   *
+   * Each weight is the probability that its item is returned, so the weights
+   * must sum to 1.0. The order of the items does not affect their chances.
+   *
+   * @param distribution - A map of items to their probability
+   * @returns A randomly selected item
+   * @throws Error if the weights do not sum to 1.0
+   *
+   * @example
+   * const rnd = new Random("seed");
+   * const item = rnd.weighted(new Map([["a", 0.2], ["b", 0.8]]));
+   */
   weighted<T>(distribution: Map<T, number>): T {
     const total = distribution.values().reduce(
       (acc, value) => value + acc,

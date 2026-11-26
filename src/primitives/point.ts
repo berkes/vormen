@@ -114,7 +114,13 @@ export class Point {
 
   /**
    * Clamps this point between a minimum and maximum point.
-   * Returns a new point with the x and y coordinates clamped to the range [min.x, max.x] and [min.y, max.y], respectively.
+   *
+   * Returns a new point with the x and y coordinates clamped to the range
+   * [min.x, max.x] and [min.y, max.y], respectively.
+   *
+   * @param min - The minimum point
+   * @param max - The maximum point
+   * @returns A new Point clamped to the given range
    */
   clamp(min: Point, max: Point): Point {
     return new Point(
@@ -124,7 +130,7 @@ export class Point {
   }
 
   /**
-   * Returns a string representation of this point in the format "(x, y)".
+   * Returns a string representation of this point in the format "P(x, y)".
    */
   toString(): string {
     return `P(${this.x}, ${this.y})`;
@@ -235,9 +241,14 @@ export class Vector {
   }
 
   /**
-   * Adds another vector to this vector and returns a new vector.
+   * Returns a new vector that is the sum of this vector and another vector.
+   *
    * @param otherVec - The vector to add
-   * @returns a new Vector
+   * @returns A new Vector with the summed components
+   *
+   * @example
+   * const v = new Vector(1, 2);
+   * const sum = v.add(new Vector(3, 4)); // Vector(4, 6)
    */
   add(otherVec: Vector): Vector {
     return new Vector(this.x + otherVec.x, this.y + otherVec.y);
@@ -261,6 +272,9 @@ export class Vector {
     return Math.abs(this.y - otherVec.y);
   }
 
+  /**
+   * Returns a string representation of this vector in the format "↗(x, y)".
+   */
   toString(): string {
     return `↗(${this.x}, ${this.y})`;
   }

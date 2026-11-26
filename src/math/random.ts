@@ -38,6 +38,33 @@ export class Random {
     return this.next() < chance;
   }
 
+  weighted<T>(distribution: Map<T, number>): T {
+    const total = distribution.values().reduce(
+      (acc, value) => value + acc,
+      0.0,
+    );
+    if (Math.abs(total - 1.0) > 1e-9) {
+      throw new Error(
+        `Total of operation distribution must be 1.0, got ${total}`,
+      );
+    }
+
+    const r = this.next();
+    let cumulative = 0.0;
+    for (const [item, weight] of distribution) {
+      cumulative += weight;
+      if (r < cumulative) {
+        return item;
+      }
+    }
+
+    const last = [...distribution.keys()].at(-1);
+    if (last === undefined) {
+      throw new Error("Distribution must not be empty");
+    }
+    return last;
+  }
+
   pick<T>(items: T[]): T {
     const idx = this.between(0, items.length - 1);
     return items[idx];

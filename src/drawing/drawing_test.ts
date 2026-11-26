@@ -199,6 +199,15 @@ Deno.test("withMargin() accepts a Margin", () => {
   assertEquals(drawing.height, 340); // 400 - 20 - 40
 });
 
+Deno.test("center is the middle of the drawing area inside the margins", () => {
+  const drawing = new Drawing(svgElement())
+    .withSize(300, 400)
+    .withMargin(new Margin(10, 20, 30, 40));
+
+  assertEquals(drawing.center.x, 130); // (300 - 10 - 30) / 2
+  assertEquals(drawing.center.y, 170); // (400 - 20 - 40) / 2
+});
+
 Deno.test("withMargin() offsets the margin group by the margin", () => {
   const group = new Drawing(svgElement())
     .withSize(300, 400)

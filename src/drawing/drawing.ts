@@ -23,6 +23,7 @@ import type { HTMLElement } from "jsdom";
 import { type Caption, CaptionPosition } from "../metadata/caption.ts";
 import { appendMetadata, type Metadata } from "../metadata/metadata.ts";
 import { TextBuilder } from "../typography/text.ts";
+import { Point } from "../vormen.ts";
 
 export type { Element } from "@svgdotjs/svg.js";
 
@@ -260,6 +261,13 @@ export class Drawing {
    */
   get width(): number {
     return this._width - this._margin.left - this._margin.right;
+  }
+
+  /**
+   * Get the center of the drawing area inside the margins
+   */
+  get center(): Point {
+    return new Point(this.width / 2, this.height / 2);
   }
 
   get outerHeight(): number {

@@ -316,7 +316,6 @@ Deno.test("withMetadata() and withCaption() return a distinct Drawing and leave 
 Deno.test("build() serializes the metadata into the SVG without altering the drawing geometry", async (t) => {
   const drawing = new Drawing(svgElement())
     .withSize(300, 400)
-    .withMargin(20)
     .withMetadata(testMetadata());
   const group = drawing.build();
   group.rect(10, 20).move(5, 5);

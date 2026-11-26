@@ -17,7 +17,6 @@ const defaults = {
 const draw = (_rawSettings: SettingsData) => {
   const drawing = new Drawing()
     .withSize(200, 100)
-    .withMargin(10)
     .withBackgroundColor("#fff");
   const canvas = drawing.build();
 

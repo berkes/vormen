@@ -92,7 +92,16 @@ release:
       local TARBALL=$(deno pack 2>&1 >/dev/null | grep -oE '[^ ]+\.tgz' | tail -1)
       local DIR=$(mktemp -d)
       tar -xzf "$TARBALL" -C "$DIR"
-      jq '.repository = "https://github.com/berkes/vormen"' "$DIR/package/package.json" > "$DIR/package/package.json.tmp"
+      jq --slurpfile cfg deno.json '
+        .repository = "https://github.com/berkes/vormen" |
+        if ($cfg[0] | has("bin")) then
+          .bin = ($cfg[0].bin | if type == "object"
+            then with_entries(.value |= sub("\\.ts$"; ".js"))
+            else sub("\\.ts$"; ".js") end)
+        else
+          .
+        end
+      ' "$DIR/package/package.json" > "$DIR/package/package.json.tmp"
       mv "$DIR/package/package.json.tmp" "$DIR/package/package.json"
       tar -czf "$TARBALL" -C "$DIR" package
       rm -rf "$DIR"

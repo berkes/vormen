@@ -2,10 +2,9 @@
 title: Gallery
 ---
 
-The [`examples/` directory](https://github.com/berkes/vormen/tree/main/examples)
-is a gallery of visually appealing pieces. Each piece has its own page showing
-the source code and the rendered SVG output(s). For one-concept-per-module
-examples, see the [Cookbook](/cookbook).
+A gallery of visually appealing pieces. Each piece has its own page below,
+showing the source code and the rendered SVG output(s). For
+one-concept-per-module examples, see the [Cookbook](/cookbook).
 
 ## Download and run an example
 
@@ -22,5 +21,3 @@ deno run --allow-read --allow-write cubic-disarray.ts render -o drawing.svg
 
 The SVG artwork shown on these pages is generated as part of this site's build —
 you never need to build it yourself.
-
-![Vormen output](/img/readme-example.svg)

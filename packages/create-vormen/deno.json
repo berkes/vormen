@@ -3,7 +3,10 @@
   "version": "0.8.0",
   "description": "Create a new Vormen drawing project with a simple template. Generates a drawing.ts file with an A4 canvas and a sample square, ready to use with the Vormen runner.",
   "type": "module",
-  "exports": "./create.ts",
+  "exports": {
+    ".": "./create.ts",
+    "./create": "./create.ts"
+  },
   "bin": {
     "create-vormen": "create.ts"
   },

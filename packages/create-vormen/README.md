@@ -7,7 +7,7 @@ Create a new Vormen drawing project with a single command.
 ### With deno create (recommended)
 
 ```bash
-deno create jsr:@berkes/vormen
+deno create jsr:@berkes/create-vormen
 ```
 
 This will create a `drawing.ts` file with a simple template that draws a square
@@ -16,7 +16,7 @@ on an A4 canvas.
 ### With npx
 
 ```bash
-npx create-vormen my-drawing
+npx @berkes/create-vormen my-drawing
 ```
 
 ## What it creates
@@ -60,5 +60,5 @@ This package is part of the Vormen monorepo. To test locally:
 
 ```bash
 # From the package directory
-npx ts-node create.ts ../../test-project
+deno run --allow-all create.ts ../../tmp/test-project
 ```

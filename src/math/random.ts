@@ -84,6 +84,25 @@ export class Random {
     return items[idx];
   }
 
+  /**
+   * Returns a shuffled version of an array of items
+   *
+   * Uses Fisher-Yates shuffle algorithm.
+   *
+   * @param items - The items to shuffle
+   * @returns A shuffled version of the items
+   */
+  shuffle<T>(items: T[]): T[] {
+    const shuffled = [...items];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      // Micro optimization, since we know we have ints
+      // we don't use .between, which checks for ints on each iteration.
+      const j = Math.floor(this.next() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    return shuffled;
+  }
+
   get seed(): string {
     return this._seed;
   }

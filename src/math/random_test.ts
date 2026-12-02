@@ -118,3 +118,23 @@ Deno.test("Random weighted() does not prefer items based on their position", () 
     assertAlmostEquals((counts.get(item) ?? 0) / draws, 1 / itemCount, 0.02);
   }
 });
+
+Deno.test("Random shuffle() returns a deterministic permutation", () => {
+  assertEquals(rnd().shuffle([1, 2, 3, 4, 5]), [5, 4, 2, 1, 3]);
+});
+
+Deno.test("Random shuffle() does not mutate the original array", () => {
+  const items = [1, 2, 3, 4, 5];
+  rnd().shuffle(items);
+  assertEquals(items, [1, 2, 3, 4, 5]);
+});
+
+Deno.test("Random shuffle() returns a permutation of the input", () => {
+  const shuffled = rnd().shuffle([1, 2, 3, 4, 5]);
+  assertEquals([...shuffled].sort((a, b) => a - b), [1, 2, 3, 4, 5]);
+});
+
+Deno.test("Random shuffle() handles empty and single-item arrays", () => {
+  assertEquals(rnd().shuffle([]), []);
+  assertEquals(rnd().shuffle([42]), [42]);
+});

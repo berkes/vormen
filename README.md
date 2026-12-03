@@ -70,10 +70,6 @@ Vormen(draw, defaults);
 
 ![readme-example](doc/readme-example.svg)
 
-> [!WARNING]
-> This is very early, alpha code. The examples below may not be implemented yet,
-> or may not work anymore.
-
 ## Quickstart
 
 ```bash

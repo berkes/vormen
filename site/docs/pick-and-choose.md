@@ -31,8 +31,8 @@ import { Drawing, StandardSize } from "@berkes/vormen";
 const drawing = new Drawing().withStandardSize(StandardSize.A4).withMargin(20);
 const canvas = drawing.build();
 
-for(i = 0, i < 8, i++) {
-  for(j = 0, j < 9, j++) {
+for (let i = 0; i < 8; i++) {
+  for (let j = 0; j < 9; j++) {
     const x = i * 10;
     const y = j * 10;
     canvas.rect(10, 10).x(x).y(y);
@@ -48,6 +48,6 @@ progress, some requirements exist that will be removed).
 See the [module reference](/modules/vormen) for a full list of modules and
 their usage.
 
-Rendered output of the second snippet above:
+Rendered output of the first snippet above:
 
 ![Red square](/img/red-square.svg)

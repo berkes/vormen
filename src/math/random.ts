@@ -38,9 +38,69 @@ export class Random {
     return this.next() < chance;
   }
 
+  /**
+   * Returns a random item from the distribution, weighted by its probability.
+   *
+   * Each weight is the probability that its item is returned, so the weights
+   * must sum to 1.0. The order of the items does not affect their chances.
+   *
+   * @param distribution - A map of items to their probability
+   * @returns A randomly selected item
+   * @throws Error if the weights do not sum to 1.0
+   *
+   * @example
+   * const rnd = new Random("seed");
+   * const item = rnd.weighted(new Map([["a", 0.2], ["b", 0.8]]));
+   */
+  weighted<T>(distribution: Map<T, number>): T {
+    const total = distribution.values().reduce(
+      (acc, value) => value + acc,
+      0.0,
+    );
+    if (Math.abs(total - 1.0) > 1e-9) {
+      throw new Error(
+        `Total of operation distribution must be 1.0, got ${total}`,
+      );
+    }
+
+    const r = this.next();
+    let cumulative = 0.0;
+    for (const [item, weight] of distribution) {
+      cumulative += weight;
+      if (r < cumulative) {
+        return item;
+      }
+    }
+
+    const last = [...distribution.keys()].at(-1);
+    if (last === undefined) {
+      throw new Error("Distribution must not be empty");
+    }
+    return last;
+  }
+
   pick<T>(items: T[]): T {
     const idx = this.between(0, items.length - 1);
     return items[idx];
+  }
+
+  /**
+   * Returns a shuffled version of an array of items
+   *
+   * Uses Fisher-Yates shuffle algorithm.
+   *
+   * @param items - The items to shuffle
+   * @returns A shuffled version of the items
+   */
+  shuffle<T>(items: T[]): T[] {
+    const shuffled = [...items];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      // Micro optimization, since we know we have ints
+      // we don't use .between, which checks for ints on each iteration.
+      const j = Math.floor(this.next() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    return shuffled;
   }
 
   get seed(): string {

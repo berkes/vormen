@@ -12,6 +12,7 @@ import { Drawing, Margin, StandardSize } from "./drawing.ts";
 import { CaptionBuilder } from "../metadata/caption.ts";
 import { MetadataBuilder } from "../metadata/metadata.ts";
 import { SvgFont } from "../typography/svg_font.ts";
+import { assertExists } from "@std/assert/exists";
 
 /**
  * svg.js draws into a DOM, which does not exist outside the browser. svgdom
@@ -199,6 +200,15 @@ Deno.test("withMargin() accepts a Margin", () => {
   assertEquals(drawing.height, 340); // 400 - 20 - 40
 });
 
+Deno.test("center is the middle of the drawing area inside the margins", () => {
+  const drawing = new Drawing(svgElement())
+    .withSize(300, 400)
+    .withMargin(new Margin(10, 20, 30, 40));
+
+  assertEquals(drawing.center.x, 130); // (300 - 10 - 30) / 2
+  assertEquals(drawing.center.y, 170); // (400 - 20 - 40) / 2
+});
+
 Deno.test("withMargin() offsets the margin group by the margin", () => {
   const group = new Drawing(svgElement())
     .withSize(300, 400)
@@ -206,6 +216,45 @@ Deno.test("withMargin() offsets the margin group by the margin", () => {
     .build();
 
   assertStringIncludes(group.svg(), "matrix(1,0,0,1,10,20)");
+});
+
+Deno.test("withMargin() masks items outside of the margin", () => {
+  const group = new Drawing(svgElement())
+    .withSize(300, 400)
+    .withMargin(20)
+    .build();
+
+  const mask = group.root().findOne("#margin_mask");
+  assertExists(mask);
+  const maskRect = mask?.findOne("rect");
+  assertExists(maskRect);
+
+  // the mask starts at the 0,0 of the margin_group
+  assertEquals(maskRect?.attr("x"), 0);
+  assertEquals(maskRect?.attr("y"), 0);
+  assertEquals(maskRect?.attr("width"), 260);
+  assertEquals(maskRect?.attr("height"), 360);
+  assertEquals(maskRect?.attr("fill"), "#ffffff");
+});
+
+Deno.test("withMargin() does not masks items when margin is zero", () => {
+  const group = new Drawing(svgElement())
+    .withSize(300, 400)
+    .withMargin(Margin.ZERO)
+    .build();
+
+  const mask = group.root().findOne("#margin_mask");
+  assertEquals(mask, null);
+});
+
+Deno.test("withSoftMargin() does not mask items outside of the margin", () => {
+  const group = new Drawing(svgElement())
+    .withSize(300, 400)
+    .withSoftMargin(20)
+    .build();
+
+  const mask = group.root().findOne("#margin_mask");
+  assertEquals(mask, null);
 });
 
 Deno.test("withBackground() adds a background covering the whole page", () => {
@@ -307,7 +356,6 @@ Deno.test("withMetadata() and withCaption() return a distinct Drawing and leave 
 Deno.test("build() serializes the metadata into the SVG without altering the drawing geometry", async (t) => {
   const drawing = new Drawing(svgElement())
     .withSize(300, 400)
-    .withMargin(20)
     .withMetadata(testMetadata());
   const group = drawing.build();
   group.rect(10, 20).move(5, 5);

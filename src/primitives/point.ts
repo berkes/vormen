@@ -113,10 +113,27 @@ export class Point {
   }
 
   /**
-   * Returns a string representation of this point in the format "(x, y)".
+   * Clamps this point between a minimum and maximum point.
+   *
+   * Returns a new point with the x and y coordinates clamped to the range
+   * [min.x, max.x] and [min.y, max.y], respectively.
+   *
+   * @param min - The minimum point
+   * @param max - The maximum point
+   * @returns A new Point clamped to the given range
+   */
+  clamp(min: Point, max: Point): Point {
+    return new Point(
+      Math.min(Math.max(this.x, min.x), max.x),
+      Math.min(Math.max(this.y, min.y), max.y),
+    );
+  }
+
+  /**
+   * Returns a string representation of this point in the format "P(x, y)".
    */
   toString(): string {
-    return `(${this.x}, ${this.y})`;
+    return `P(${this.x}, ${this.y})`;
   }
 }
 
@@ -128,12 +145,26 @@ export class Point {
  * and lerping.
  */
 export class Vector {
-  readonly x: number;
-  readonly y: number;
+  private _x: number;
+  private _y: number;
 
   constructor(x: number, y: number) {
-    this.x = x;
-    this.y = y;
+    this._x = x;
+    this._y = y;
+  }
+
+  get x(): number {
+    return this._x;
+  }
+  set x(value: number) {
+    this._x = value;
+  }
+
+  get y(): number {
+    return this._y;
+  }
+  set y(value: number) {
+    this._y = value;
   }
 
   /**
@@ -209,6 +240,20 @@ export class Vector {
     return new Vector(this.x * cos - this.y * sin, this.x * sin + this.y * cos);
   }
 
+  /**
+   * Returns a new vector that is the sum of this vector and another vector.
+   *
+   * @param otherVec - The vector to add
+   * @returns A new Vector with the summed components
+   *
+   * @example
+   * const v = new Vector(1, 2);
+   * const sum = v.add(new Vector(3, 4)); // Vector(4, 6)
+   */
+  add(otherVec: Vector): Vector {
+    return new Vector(this.x + otherVec.x, this.y + otherVec.y);
+  }
+
   static lerp(a: Vector, b: Vector, t: number): Vector {
     return new Vector(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t);
   }
@@ -225,5 +270,12 @@ export class Vector {
 
   distY(otherVec: Vector): number {
     return Math.abs(this.y - otherVec.y);
+  }
+
+  /**
+   * Returns a string representation of this vector in the format "↗(x, y)".
+   */
+  toString(): string {
+    return `↗(${this.x}, ${this.y})`;
   }
 }

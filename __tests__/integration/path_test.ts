@@ -34,7 +34,7 @@ const zigzag = (y: number) => [
 ];
 
 Deno.test("Drawing renders paths from PathBuilder and RoundedPathBuilder", async (t) => {
-  const drawing = new Drawing().withSize(120, 180).withMargin(10);
+  const drawing = new Drawing().withSize(120, 180);
   const canvas = drawing.build();
 
   // Top-left: angular closed square

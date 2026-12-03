@@ -119,22 +119,22 @@ Deno.test("intersections()", () => {
   const intersections = grid.intersections();
   assertEquals(intersections.length, 16);
   assertEquals(intersections.map((p) => p.toString()), [
-    "(0, 0)",
-    "(10, 0)",
-    "(20, 0)",
-    "(30, 0)",
-    "(0, 10)",
-    "(10, 10)",
-    "(20, 10)",
-    "(30, 10)",
-    "(0, 20)",
-    "(10, 20)",
-    "(20, 20)",
-    "(30, 20)",
-    "(0, 30)",
-    "(10, 30)",
-    "(20, 30)",
-    "(30, 30)",
+    "P(0, 0)",
+    "P(10, 0)",
+    "P(20, 0)",
+    "P(30, 0)",
+    "P(0, 10)",
+    "P(10, 10)",
+    "P(20, 10)",
+    "P(30, 10)",
+    "P(0, 20)",
+    "P(10, 20)",
+    "P(20, 20)",
+    "P(30, 20)",
+    "P(0, 30)",
+    "P(10, 30)",
+    "P(20, 30)",
+    "P(30, 30)",
   ]);
 });
 
@@ -163,9 +163,9 @@ Deno.test("intersections() with padding uses outer cell size", () => {
     .withPadding(1);
   const intersections = grid.intersections();
   assertEquals(intersections.length, 16);
-  assertEquals(intersections[0].toString(), "(0, 0)");
-  assertEquals(intersections[1].toString(), "(10, 0)");
-  assertEquals(intersections[15].toString(), "(30, 30)");
+  assertEquals(intersections[0].toString(), "P(0, 0)");
+  assertEquals(intersections[1].toString(), "P(10, 0)");
+  assertEquals(intersections[15].toString(), "P(30, 30)");
 });
 
 Deno.test("intersections() on empty grid", () => {

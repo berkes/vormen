@@ -42,7 +42,35 @@ Deno.test("Point.equals() checks equality", () => {
 
 Deno.test("Point.toString() returns formatted string", () => {
   const p = new Point(3, 4);
-  assertEquals(p.toString(), "(3, 4)");
+  assertEquals(p.toString(), "P(3, 4)");
+});
+
+Deno.test("Point.clamp() - within range returns the point unchanged", () => {
+  const p = new Point(5, 5);
+  const result = p.clamp(new Point(0, 0), new Point(10, 10));
+  assertEquals(result.x, 5);
+  assertEquals(result.y, 5);
+});
+
+Deno.test("Point.clamp() - below range clamps to the minimum", () => {
+  const p = new Point(-5, -5);
+  const result = p.clamp(new Point(0, 0), new Point(10, 10));
+  assertEquals(result.x, 0);
+  assertEquals(result.y, 0);
+});
+
+Deno.test("Point.clamp() - above range clamps to the maximum", () => {
+  const p = new Point(15, 15);
+  const result = p.clamp(new Point(0, 0), new Point(10, 10));
+  assertEquals(result.x, 10);
+  assertEquals(result.y, 10);
+});
+
+Deno.test("Point.clamp() - clamps x and y independently", () => {
+  const p = new Point(-5, 15);
+  const result = p.clamp(new Point(0, 0), new Point(10, 10));
+  assertEquals(result.x, 0);
+  assertEquals(result.y, 10);
 });
 
 Deno.test("Point.pointAtDistanceTowards() - basic case", () => {
@@ -144,6 +172,20 @@ Deno.test("Vector.negate() - basic case", () => {
   assertEquals(negated.y, -4);
 });
 
+Deno.test("Vector.add() - basic case", () => {
+  const v = new Vector(1, 2);
+  const result = v.add(new Vector(3, 4));
+  assertEquals(result.x, 4);
+  assertEquals(result.y, 6);
+});
+
+Deno.test("Vector.add() - with negative components", () => {
+  const v = new Vector(1, 2);
+  const result = v.add(new Vector(-3, -4));
+  assertEquals(result.x, -2);
+  assertEquals(result.y, -2);
+});
+
 Deno.test("Vector.static lerp()", () => {
   const a = new Vector(0, 0);
   const b = new Vector(10, 10);
@@ -168,6 +210,11 @@ Deno.test("Vector.distY() - vertical distance", () => {
   const a = new Vector(5, 1);
   const b = new Vector(5, 4);
   assertEquals(a.distY(b), 3);
+});
+
+Deno.test("Vector.toString() returns formatted string", () => {
+  const v = new Vector(3, 4);
+  assertEquals(v.toString(), "↗(3, 4)");
 });
 
 Deno.test("Chained operations: pointAtDistanceFromEnd example", () => {

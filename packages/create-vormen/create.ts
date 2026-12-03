@@ -12,24 +12,35 @@
  *
  * Usage:
  *   create-vormen [name]
- *   npx create-vormen my-project
- *   deno create npm:@berkes/vormen my-project
+ *   npx @berkes/create-vormen my-project
+ *   deno create jsr:@berkes/create-vormen my-project
  */
 
 import { program } from "commander";
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const templateUrl = new URL("./templates/ts-simple.ts", import.meta.url);
+
+async function readTemplate(url: URL): Promise<string> {
+  if (url.protocol === "file:") {
+    return fs.readFileSync(url, "utf-8");
+  }
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(
+      `Could not load template from ${url}: HTTP ${response.status}`,
+    );
+  }
+  return response.text();
+}
 
 program
   .name("create-vormen")
   .description("Create a new Vormen drawing project")
   .argument("[name]", "Project name", ".")
-  .action((name: string) => {
+  .action(async (name: string) => {
     const targetDir = path.resolve(process.cwd(), name);
-    const templatePath = path.join(__dirname, "templates", "ts-simple.ts");
     const targetPath = path.join(targetDir, "drawing.ts");
 
     // Create directory if it doesn't exist
@@ -38,7 +49,7 @@ program
     }
 
     // Read and write template
-    const templateContent = fs.readFileSync(templatePath, "utf-8");
+    const templateContent = await readTemplate(templateUrl);
     fs.writeFileSync(targetPath, templateContent);
 
     console.log(`Created Vormen project in "${targetDir}"`);
@@ -48,4 +59,4 @@ program
     console.log(`  deno run drawing.ts render --outfile drawing.svg`);
   });
 
-program.parse(process.argv);
+await program.parseAsync(process.argv);

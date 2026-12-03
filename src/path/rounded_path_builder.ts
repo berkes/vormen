@@ -10,7 +10,7 @@
  *   points, so corners never overlap
  */
 
-import { PathBuilder } from "./path.ts";
+import { PathBuilder } from "./path_builder.ts";
 
 export class RoundedPathBuilder extends PathBuilder {
   private _radius: number = 0;

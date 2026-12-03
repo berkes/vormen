@@ -2,7 +2,7 @@
  * Unit tests for RoundedPathBuilder.
  */
 import { RoundedPathBuilder } from "./rounded_path_builder.ts";
-import { PathBuilder } from "./path.ts";
+import { PathBuilder } from "./path_builder.ts";
 import { Point } from "../primitives/point.ts";
 import { assert, assertEquals, assertNotStrictEquals } from "@std/assert";
 

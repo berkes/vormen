@@ -33,8 +33,6 @@ const draw = (rawSettings: SettingsData) => {
 
   const drawing = new Drawing()
     .withSize(400, 300)
-    .withMargin(settings.margin)
-    .withBackgroundColor("#eee")
     .withMetadata(metadata)
     .withCaption(caption);
 

@@ -218,42 +218,41 @@ Deno.test("withMargin() offsets the margin group by the margin", () => {
   assertStringIncludes(group.svg(), "matrix(1,0,0,1,10,20)");
 });
 
-Deno.test("withMargin() masks items outside of the margin", () => {
+Deno.test("withMargin() clips items outside of the margin", () => {
   const group = new Drawing(svgElement())
     .withSize(300, 400)
     .withMargin(20)
     .build();
 
-  const mask = group.root().findOne("#margin_mask");
-  assertExists(mask);
-  const maskRect = mask?.findOne("rect");
+  const clipPath = group.root().findOne("#margin_clip");
+  assertExists(clipPath);
+  const maskRect = clipPath?.findOne("rect");
   assertExists(maskRect);
 
-  // the mask starts at the 0,0 of the margin_group
+  // the clip part starts at the 0,0 of the margin_group
   assertEquals(maskRect?.attr("x"), 0);
   assertEquals(maskRect?.attr("y"), 0);
   assertEquals(maskRect?.attr("width"), 260);
   assertEquals(maskRect?.attr("height"), 360);
-  assertEquals(maskRect?.attr("fill"), "#ffffff");
 });
 
-Deno.test("withMargin() does not masks items when margin is zero", () => {
+Deno.test("withMargin() does not clip items when margin is zero", () => {
   const group = new Drawing(svgElement())
     .withSize(300, 400)
     .withMargin(Margin.ZERO)
     .build();
 
-  const mask = group.root().findOne("#margin_mask");
+  const mask = group.root().findOne("#margin_clip");
   assertEquals(mask, null);
 });
 
-Deno.test("withSoftMargin() does not mask items outside of the margin", () => {
+Deno.test("withSoftMargin() does not clip items outside of the margin", () => {
   const group = new Drawing(svgElement())
     .withSize(300, 400)
     .withSoftMargin(20)
     .build();
 
-  const mask = group.root().findOne("#margin_mask");
+  const mask = group.root().findOne("#margin_clip");
   assertEquals(mask, null);
 });
 
@@ -270,11 +269,44 @@ Deno.test("withBackground() adds a background covering the whole page", () => {
   assertStringIncludes(background, 'fill="#eeeeee"');
 });
 
-Deno.test("withBackground() defaults to a transparent background", () => {
+Deno.test("build() adds no background by default", () => {
   const group = new Drawing(svgElement()).withSize(300, 400).build();
 
+  assertEquals(group.root().findOne("#background"), null);
+});
+
+Deno.test("withBackgroundColor('transparent') does not add a background", () => {
+  const group = new Drawing(svgElement())
+    .withSize(300, 400)
+    .withBackgroundColor("transparent")
+    .build();
+
+  assertEquals(group.root().findOne("#background"), null);
+});
+
+Deno.test("withBackgroundColor() keeps the background when chaining other builders", () => {
+  const group = new Drawing(svgElement())
+    .withBackgroundColor("#eee")
+    .withSize(300, 400)
+    .withMargin(20)
+    .build();
+
   const background = group.root().findOne("#background");
-  assertStringIncludes(background?.svg() ?? "", 'fill="transparent"');
+  assertExists(background);
+  assertStringIncludes(background.svg(), 'fill="#eeeeee"');
+});
+
+Deno.test("withBackgroundColor() draws the background behind the margin group", () => {
+  const drawing = new Drawing(svgElement())
+    .withSize(300, 400)
+    .withBackgroundColor("#eee");
+  drawing.build();
+
+  const svg = drawing.svg();
+  assert(
+    svg.indexOf('id="background"') < svg.indexOf('id="margin_group"'),
+    svg,
+  );
 });
 
 Deno.test("build renders shapes added to the group", () => {

@@ -17,6 +17,13 @@ class Noise {
     this._noise = createNoise2D(prng);
   }
 
+  /**
+   * Get noise value at a given coordinate.
+   *
+   * @param x - The x coordinate.
+   * @param y - The y coordinate.
+   * @param axisScale - The scale of the axis. Defaults to 1.0.
+   */
   get(x: number, y: number, axisScale: number = 1.0): number {
     return this._noise(x * axisScale, y * axisScale);
   }

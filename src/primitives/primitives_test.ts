@@ -7,6 +7,7 @@ import {
   assert,
   assertAlmostEquals,
   assertEquals,
+  assertStringIncludes,
   assertThrows,
 } from "@std/assert";
 
@@ -284,6 +285,40 @@ Deno.test("Vector.rotate() - zero vector rotation", () => {
   const rotated = v.rotate(Math.PI / 2);
   assertEquals(rotated.x, 0);
   assertEquals(rotated.y, 0);
+});
+
+Deno.test("Vector.debug() renders the vector as an arrow with the default red stroke", () => {
+  assertEquals(
+    new Vector(10, 0).debug(),
+    '<g class="debug-vector" stroke="red" stroke-width="1" fill="none">' +
+      '<line x1="0" y1="0" x2="10" y2="0" />\n' +
+      '      <path d="M 7.401923788646684,1.4999999999999998 L 10,0 L 7.401923788646684,-1.4999999999999998" />\n' +
+      '      <circle cx="0" cy="0" r="3" stroke="none" fill="red" />\n' +
+      "    </g>",
+  );
+});
+
+Deno.test("Vector.debug() draws the line from the origin to the vector tip and the arrow head at the tip", () => {
+  const svg = new Vector(3, 4).debug();
+  assertStringIncludes(svg, '<line x1="0" y1="0" x2="3" y2="4" />');
+  // the arrow head path passes through the tip of the vector
+  assertStringIncludes(svg, "L 3,4");
+  assertStringIncludes(svg, '<circle cx="0" cy="0" r="3"');
+});
+
+Deno.test("Vector.debug() accepts a custom stroke and marker size", () => {
+  const svg = new Vector(3, 4).debug({ width: 2, color: "blue" }, 5);
+  assertStringIncludes(svg, 'stroke="blue" stroke-width="2"');
+  assertStringIncludes(svg, '<line x1="0" y1="0" x2="3" y2="4" />');
+  assertStringIncludes(
+    svg,
+    '<circle cx="0" cy="0" r="5" stroke="none" fill="blue" />',
+  );
+});
+
+Deno.test("Vector.debug() renders the zero vector", () => {
+  const svg = new Vector(0, 0).debug();
+  assertStringIncludes(svg, '<line x1="0" y1="0" x2="0" y2="0" />');
 });
 
 Deno.test("Line.length - calculates length of line", () => {

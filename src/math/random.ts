@@ -1,5 +1,6 @@
 import alea from "alea";
 import type { Stringifiable } from "./types.ts";
+import { Point } from "@berkes/vormen";
 
 /**
  * Random - Seeded pseudo-random number generator.
@@ -105,5 +106,15 @@ export class Random {
 
   get seed(): string {
     return this._seed;
+  }
+
+  /**
+   * Returns a random point
+   */
+  point(bbox: { x: number; y: number; width: number; height: number }): Point {
+    return new Point(
+      this.between(bbox.x, bbox.x + bbox.width),
+      this.between(bbox.y, bbox.y + bbox.height),
+    );
   }
 }

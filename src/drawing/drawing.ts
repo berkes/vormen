@@ -73,7 +73,8 @@ export class Drawing {
   private _width: number;
   private _height: number;
   private _margin: Margin;
-  private _maskMargin: boolean;
+  private _clipMargin: boolean;
+  private _background: boolean;
   private _backgroundColor: string;
   private _defs: Element[];
   private _metadata: Metadata | null;
@@ -88,7 +89,8 @@ export class Drawing {
     this._width = 0;
     this._height = 0;
     this._margin = Margin.ZERO;
-    this._maskMargin = true;
+    this._clipMargin = true;
+    this._background = false;
     this._backgroundColor = "transparent";
     this._defs = [];
     this._metadata = null;
@@ -118,7 +120,8 @@ export class Drawing {
     copy._width = this._width;
     copy._height = this._height;
     copy._margin = this._margin;
-    copy._maskMargin = this._maskMargin;
+    copy._clipMargin = this._clipMargin;
+    copy._background = this._background;
     copy._backgroundColor = this._backgroundColor;
     copy._defs = [...this._defs];
     copy._metadata = this._metadata;
@@ -189,14 +192,14 @@ export class Drawing {
 
   /**
    * Set the margin around the drawing.
-   * Hides elements outside of the margin with a mask.
-   * See `withSoftMargin()` for a version that does not mask.
+   * Clips elements outside of the margin with a clip path.
+   * See `withSoftMargin()` for a version that does not clip.
    * @param margin Margin value or Margin instance
    */
   withMargin(margin: Margin | number): Drawing {
     this._warnIfLocked();
     const copy = this._copy();
-    copy._maskMargin = true;
+    copy._clipMargin = true;
     if (typeof margin === "number") {
       copy._margin = Margin.from(margin);
     } else {
@@ -207,14 +210,14 @@ export class Drawing {
 
   /**
    * Set the margin around the drawing.
-   * Contrary to `withMargin()` this does not add a mask that hides
-   * elements outside of the margin.
+   * Contrary to `withMargin()` this does not add a clip path that
+   * hides elements outside of the margin.
    * @param margin Margin value or Margin instance
    */
   withSoftMargin(margin: Margin | number): Drawing {
     this._warnIfLocked();
     const copy = this._copy();
-    copy._maskMargin = false;
+    copy._clipMargin = false;
     if (typeof margin === "number") {
       copy._margin = Margin.from(margin);
     } else {
@@ -233,6 +236,11 @@ export class Drawing {
     this._warnIfLocked();
     const copy = this._copy();
     copy._backgroundColor = color;
+
+    if (copy._backgroundColor !== "transparent") {
+      copy._background = true;
+    }
+
     return copy;
   }
 
@@ -360,11 +368,13 @@ export class Drawing {
     }
 
     // Draw a background
-    const bgRect = draw.rect(this.outerWidth, this.outerHeight);
-    bgRect.fill(this._backgroundColor);
-    bgRect.id("background");
-    bgRect.move(0, 0);
-    bgRect.back(); // Send to back
+    if (this._background) {
+      const bgRect = draw.rect(this.outerWidth, this.outerHeight);
+      bgRect.fill(this._backgroundColor);
+      bgRect.id("background");
+      bgRect.move(0, 0);
+      bgRect.back(); // Send to back
+    }
 
     // Create and return the margin group
     const margin = this._margin;
@@ -373,15 +383,14 @@ export class Drawing {
       translateY: margin.top,
     });
 
-    if (this._maskMargin && this._margin !== Margin.ZERO) {
-      const maskRect = draw
+    if (this._clipMargin && this._margin !== Margin.ZERO) {
+      const clipRect = draw
         .rect(this.width, this.height)
-        .fill("#ffffff")
         .x(0)
         .y(0)
-        .id("margin_mask_rect");
-      const mask = draw.mask().add(maskRect).id("margin_mask");
-      margin_group.maskWith(mask);
+        .id("margin_clip_rect");
+      const clip = draw.clip().add(clipRect).id("margin_clip");
+      margin_group.clipWith(clip);
     }
 
     // Print the caption as plottable pen-stroke paths in the margin strip.

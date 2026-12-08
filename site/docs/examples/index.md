@@ -23,5 +23,3 @@ deno run --allow-read --allow-write cubic-disarray.ts render -o drawing.svg
 
 The SVG artwork shown on these pages is generated as part of this site's build —
 you never need to build it yourself.
-
-![Vormen output](/img/readme-example.svg)

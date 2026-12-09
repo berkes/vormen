@@ -1,12 +1,26 @@
 /**
  * Unit tests for PathBuilder.
  */
-import { PathBuilder } from "./path_builder.ts";
+import {
+  type PathArray,
+  PathBuilder,
+  type PathSegment,
+} from "./path_builder.ts";
 import { Point } from "../primitives/point.ts";
 import { assertEquals, assertNotStrictEquals, assertThrows } from "@std/assert";
+import { assertType } from "@std/testing/types";
+import type { PathArrayAlias, PathCommand } from "@svgdotjs/svg.js";
+import type { Path, PathComponent } from "path-intersection";
 
 // Helper to create points for readability
 const p = (x: number, y: number) => new Point(x, y);
+
+// Exposes the protected buildSegments() seam for testing.
+class ExposedPathBuilder extends PathBuilder {
+  segments(): PathArray {
+    return this.buildSegments();
+  }
+}
 
 Deno.test("PathBuilder constructor with points", () => {
   const points = [p(0, 0), p(10, 0), p(10, 10), p(0, 10)];
@@ -230,4 +244,91 @@ Deno.test("multiple push calls chain into one builder", () => {
     .push(p(30, 30));
 
   assertEquals(builder.points, [p(0, 0), p(10, 10), p(20, 20), p(30, 30)]);
+});
+
+Deno.test("buildSegments() returns an M segment for the start point followed by an L segment per point", () => {
+  const builder = new ExposedPathBuilder([p(0, 0), p(10, 0), p(10, 10)]);
+
+  assertEquals(builder.segments(), [
+    ["M", 0, 0],
+    ["L", 0, 0],
+    ["L", 10, 0],
+    ["L", 10, 10],
+  ]);
+});
+
+Deno.test("buildSegments() with a single point returns M and L for that point", () => {
+  assertEquals(new ExposedPathBuilder([p(5, 5)]).segments(), [
+    ["M", 5, 5],
+    ["L", 5, 5],
+  ]);
+});
+
+Deno.test("buildSegments() never includes the closing Z; array() appends it when closed", () => {
+  const open = new ExposedPathBuilder([p(0, 0), p(10, 10)]);
+  const closed = open.withClosed(true);
+
+  assertEquals(closed.segments().at(-1), ["L", 10, 10]);
+  assertEquals(open.array().at(-1), ["L", 10, 10]);
+  assertEquals(closed.array().at(-1), ["Z"]);
+});
+
+Deno.test("buildSegments() throws on empty points", () => {
+  assertThrows(
+    () => new ExposedPathBuilder([]).segments(),
+    TypeError,
+    "Cannot read properties of undefined",
+  );
+});
+
+Deno.test("array() returns all segments, including Z for a closed path", () => {
+  const builder = new PathBuilder([p(0, 0), p(10, 0), p(10, 10)]).withClosed(
+    true,
+  );
+
+  assertEquals(builder.array(), [
+    ["M", 0, 0],
+    ["L", 0, 0],
+    ["L", 10, 0],
+    ["L", 10, 10],
+    ["Z"],
+  ]);
+});
+
+// Type-level tests: these only need to compile. `deno test` and `deno check`
+// type-check this file, so a type error here fails the suite.
+
+/** Compile-time assignability: resolves to `true` when `A` is assignable to `B`. */
+type Extends<A, B> = A extends B ? true : false;
+
+function acceptsPathArray(_segments: PathArray): void {}
+function acceptsSvgPathArray(_d: PathArrayAlias): void {}
+function acceptsIntersectionPath(_p: Path): void {}
+
+Deno.test("PathArray is assignable to svg.js PathArrayAlias and path-intersection Path", () => {
+  const segments: PathArray = new PathBuilder([p(0, 0), p(10, 10)])
+    .withClosed(true)
+    .array();
+
+  // svg.js, multi-dimensional variant:
+  assertType<Extends<PathSegment, PathCommand>>(true);
+  assertType<Extends<PathArray, PathCommand[]>>(true);
+  assertType<Extends<PathArray, PathArrayAlias>>(true);
+  // path-intersection:
+  assertType<Extends<PathSegment, PathComponent>>(true);
+  assertType<Extends<PathArray, PathComponent[]>>(true);
+  assertType<Extends<PathArray, Path>>(true);
+
+  acceptsPathArray(segments);
+  acceptsSvgPathArray(segments);
+  acceptsIntersectionPath(segments);
+});
+
+Deno.test("PathArray rejects segments that are not valid path commands", () => {
+  // @ts-expect-error: "X" is not a path command letter
+  acceptsPathArray([["X", 1, 2]]);
+  // @ts-expect-error: "M" requires exactly two numbers
+  acceptsPathArray([["M", 1]]);
+  // @ts-expect-error: segment arguments must be numbers, not strings
+  acceptsPathArray([["L", "10", 10]]);
 });

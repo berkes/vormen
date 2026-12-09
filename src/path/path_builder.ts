@@ -7,10 +7,44 @@
  *
  * Features:
  * - Build a path from points
+ * - Export the path as a PathArray (usable with svg.js and path-intersection)
  * - Utilities to get first, last, previous etc points
  */
-
+import type { PathCommand } from "@svgdotjs/svg.js";
 import type { Point } from "../primitives/point.ts";
+
+/**
+ * PathSegment - a single segment of an SVG path: a command letter followed by
+ * its numeric arguments, e.g. `["M", 10, 20]` or `["Q", 1, 2, 3, 4]`.
+ *
+ * This is svg.js's `PathCommand`. Every PathSegment is therefore also a
+ * path-intersection `PathComponent` (`[string, ...number[]]`), so a PathArray
+ * can be passed to both libraries without casts.
+ */
+export type PathSegment = PathCommand;
+
+/**
+ * PathArray - an SVG path in multi-dimensional array form: a list of
+ * PathSegments, e.g. `[["M", 0, 0], ["L", 10, 10], ["Z"]]`.
+ *
+ * Compatible with svg.js's `PathArrayAlias` and with path-intersection's
+ * `Path` / `PathComponent[]`.
+ */
+export type PathArray = PathSegment[];
+
+/**
+ * Render one segment as SVG path data: the command letter followed by its
+ * arguments, coordinate pairs joined with a comma, e.g. `Q0 0,2 0`.
+ */
+function renderSegment([command, ...args]: PathSegment): string {
+  const pairs: string[] = [];
+  for (let i = 0; i < args.length; i += 2) {
+    pairs.push(
+      i + 1 < args.length ? `${args[i]} ${args[i + 1]}` : `${args[i]}`,
+    );
+  }
+  return `${command}${pairs.join(",")}`;
+}
 
 export class PathBuilder {
   private _points: Point[];
@@ -85,19 +119,34 @@ export class PathBuilder {
     return this._points[this._points.length - 1]!;
   }
 
+  /**
+   * Build the path data string, e.g. `M0 0L10 0L10 10Z`.
+   */
   build(): string {
-    let out = this.buildSegments();
-    if (this._closed) {
-      out += "Z";
-    }
-    return out;
+    return this.array().map(renderSegment).join("");
   }
 
-  protected buildSegments(): string {
-    let out = `M${this.start.x} ${this.start.y}`;
+  /**
+   * The path as a PathArray: all segments, including the closing `["Z"]` when
+   * the path is closed. Suitable for svg.js (`plot(d)`) and path-intersection.
+   */
+  array(): PathArray {
+    const segments = this.buildSegments();
+    if (this._closed) {
+      segments.push(["Z"]);
+    }
+    return segments;
+  }
+
+  /**
+   * Build the segments of the (open) path. Subclasses override this to change
+   * the shape of the path; `array()` and `build()` derive from it.
+   */
+  protected buildSegments(): PathArray {
+    const segments: PathArray = [["M", this.start.x, this.start.y]];
     this._points.forEach((point) => {
-      out += `L${point.x} ${point.y}`;
+      segments.push(["L", point.x, point.y]);
     });
-    return out;
+    return segments;
   }
 }

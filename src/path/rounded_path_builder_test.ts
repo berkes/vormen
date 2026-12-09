@@ -2,12 +2,19 @@
  * Unit tests for RoundedPathBuilder.
  */
 import { RoundedPathBuilder } from "./rounded_path_builder.ts";
-import { PathBuilder } from "./path_builder.ts";
+import { type PathArray, PathBuilder } from "./path_builder.ts";
 import { Point } from "../primitives/point.ts";
 import { assert, assertEquals, assertNotStrictEquals } from "@std/assert";
 
 // Helper to create points for readability
 const p = (x: number, y: number) => new Point(x, y);
+
+// Exposes the protected buildSegments() seam for testing.
+class ExposedRoundedPathBuilder extends RoundedPathBuilder {
+  segments(): PathArray {
+    return this.buildSegments();
+  }
+}
 
 Deno.test("withRounding returns a distinct builder and leaves the original unchanged", () => {
   const builder = new RoundedPathBuilder([p(0, 0), p(10, 10)]);
@@ -125,4 +132,32 @@ Deno.test("PathBuilder created from RoundedPathBuilder points", () => {
   const linear = new PathBuilder(rounded.points);
 
   assertEquals(linear.points, [p(0, 0), p(10, 0), p(10, 10)]);
+});
+
+Deno.test("buildSegments() returns M/L/Q segments; array() appends Z when closed", () => {
+  const builder = new ExposedRoundedPathBuilder([
+    p(0, 0),
+    p(10, 0),
+    p(10, 10),
+    p(0, 10),
+  ])
+    .withRounding(2)
+    .withClosed(true);
+
+  assertEquals(builder.segments(), [
+    ["M", 0, 2],
+    ["L", 0, 2],
+    ["Q", 0, 0, 2, 0],
+    ["L", 8, 0],
+    ["Q", 10, 0, 10, 2],
+    ["L", 10, 8],
+    ["Q", 10, 10, 8, 10],
+    ["L", 2, 10],
+    ["Q", 0, 10, 0, 8],
+  ]);
+  assertEquals(builder.array().at(-1), ["Z"]);
+  assertEquals(
+    builder.build(),
+    "M0 2L0 2Q0 0,2 0L8 0Q10 0,10 2L10 8Q10 10,8 10L2 10Q0 10,0 8Z",
+  );
 });

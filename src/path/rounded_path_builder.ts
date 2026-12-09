@@ -10,7 +10,7 @@
  *   points, so corners never overlap
  */
 
-import { PathBuilder } from "./path_builder.ts";
+import { type PathArray, PathBuilder } from "./path_builder.ts";
 
 export class RoundedPathBuilder extends PathBuilder {
   private _radius: number = 0;
@@ -35,8 +35,8 @@ export class RoundedPathBuilder extends PathBuilder {
     return copy;
   }
 
-  protected override buildSegments(): string {
-    let out = "";
+  protected override buildSegments(): PathArray {
+    const segments: PathArray = [];
     this.points.forEach((point, idx) => {
       const prev = this.getCyclic(idx - 1);
       const next = this.getCyclic(idx + 1);
@@ -52,12 +52,12 @@ export class RoundedPathBuilder extends PathBuilder {
       const newPoint2 = point.pointAtDistanceTowards(next, radius);
 
       if (point == this.start) {
-        out += `M${newPoint1.x} ${newPoint1.y}`;
+        segments.push(["M", newPoint1.x, newPoint1.y]);
       }
 
-      out += `L${newPoint1.x} ${newPoint1.y}`;
-      out += `Q${point.x} ${point.y},${newPoint2.x} ${newPoint2.y}`;
+      segments.push(["L", newPoint1.x, newPoint1.y]);
+      segments.push(["Q", point.x, point.y, newPoint2.x, newPoint2.y]);
     });
-    return out;
+    return segments;
   }
 }

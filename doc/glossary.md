@@ -64,6 +64,13 @@ Path
 (angular paths with straight lines) and RoundedPathBuilder (paths with
 rounded corners) classes.
 
+PathArray
+: An SVG path in multi-dimensional array form: a list of path segments, each
+  a command letter followed by its numbers, e.g. `[["M", 0, 0], ["L", 10, 10],
+  ["Z"]]`. Produced by `PathBuilder.array()`. Compatible with svg.js's
+  `PathArrayAlias` and with path-intersection's `PathComponent`, so it can be
+  passed to both without casts. See also Path.
+
 Palette
 : An ordered set of colors, optionally with per-color names, stored as a
   `.gpl` (GIMP Palette) file in the user-managed `./palettes/` directory of the

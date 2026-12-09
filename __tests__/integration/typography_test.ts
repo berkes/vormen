@@ -19,7 +19,7 @@ async function render(): Promise<string> {
       "--allow-all",
       drawingPath,
       "render",
-      "--outfile=-",
+      "--settings.filename=-",
     ],
     cwd,
   });

@@ -6,7 +6,13 @@ const testDrawingPath =
 
 Deno.test("render to stdout", async (t) => {
   const command = new Deno.Command(Deno.execPath(), {
-    args: ["run", "--allow-all", testDrawingPath, "render", "--outfile=-"],
+    args: [
+      "run",
+      "--allow-all",
+      testDrawingPath,
+      "render",
+      "--settings.filename=-",
+    ],
     cwd: new URL(".", import.meta.url).pathname,
   });
   const { code, stdout, stderr } = await command.output();
@@ -28,7 +34,7 @@ Deno.test("render to file", async (t) => {
         "--allow-all",
         testDrawingPath,
         "render",
-        "--outfile=" + outputFile,
+        "--settings.filename=" + outputFile,
       ],
       cwd: new URL(".", import.meta.url).pathname,
     });
@@ -52,7 +58,7 @@ Deno.test("render passes settings overrides", async (t) => {
       "--allow-all",
       testDrawingPath,
       "render",
-      "--outfile=-",
+      "--settings.filename=-",
       "--setting.size=200",
       "--setting.color=red",
     ],
@@ -67,7 +73,7 @@ Deno.test("render passes settings overrides", async (t) => {
   t.assertSnapshot(stdoutText);
 });
 
-Deno.test("render with default outfile generates filename", async () => {
+Deno.test("render with default filename generates saves/ file", async () => {
   const command = new Deno.Command(Deno.execPath(), {
     args: [
       "run",
@@ -83,7 +89,7 @@ Deno.test("render with default outfile generates filename", async () => {
   assertEquals(code, 0, `exit code nonzero. Error: ${stderrText}`);
 
   // The file will be created in saves/ relative to cwd (integration dir)
-  // because the defaultOutfile function creates the path relative to cwd
+  // because the default filename template is relative to cwd
   const savesDir = new URL("./saves/", import.meta.url).pathname;
 
   // Wait a bit for the file to be written
@@ -100,7 +106,7 @@ Deno.test("render with default outfile generates filename", async () => {
     assertEquals(
       testFiles.length > 0,
       true,
-      "Expected default outfile to be created",
+      "Expected default filename to be created",
     );
 
     // Verify the filename matches the expected pattern
@@ -130,7 +136,13 @@ Deno.test("render hardcoded svg string drawing", async () => {
     import.meta.url,
   ).pathname;
   const command = new Deno.Command(Deno.execPath(), {
-    args: ["run", "--allow-all", drawingPath, "render", "--outfile=-"],
+    args: [
+      "run",
+      "--allow-all",
+      drawingPath,
+      "render",
+      "--settings.filename=-",
+    ],
     cwd: new URL(".", import.meta.url).pathname,
   });
   const { code, stdout, stderr } = await command.output();
@@ -149,7 +161,13 @@ Deno.test("render settings drawing with schema-based typed settings", async () =
     import.meta.url,
   ).pathname;
   const command = new Deno.Command(Deno.execPath(), {
-    args: ["run", "--allow-all", drawingPath, "render", "--outfile=-"],
+    args: [
+      "run",
+      "--allow-all",
+      drawingPath,
+      "render",
+      "--settings.filename=-",
+    ],
     cwd: new URL(".", import.meta.url).pathname,
   });
   const { code, stdout, stderr } = await command.output();
@@ -172,7 +190,7 @@ Deno.test("render settings drawing with --setting overrides", async () => {
       "--allow-all",
       drawingPath,
       "render",
-      "--outfile=-",
+      "--settings.filename=-",
       "--setting.text=Hello Vormen",
       "--setting.strokeWidth=4",
     ],
@@ -194,7 +212,13 @@ Deno.test("render stroke drawing without settings overrides", async () => {
     import.meta.url,
   ).pathname;
   const command = new Deno.Command(Deno.execPath(), {
-    args: ["run", "--allow-all", drawingPath, "render", "--outfile=-"],
+    args: [
+      "run",
+      "--allow-all",
+      drawingPath,
+      "render",
+      "--settings.filename=-",
+    ],
     cwd: new URL(".", import.meta.url).pathname,
   });
   const { code, stdout, stderr } = await command.output();
@@ -216,7 +240,7 @@ Deno.test("render stroke drawing with --settings override", async () => {
       "--allow-all",
       drawingPath,
       "render",
-      "--outfile=-",
+      "--settings.filename=-",
       "--settings.strokeWidth=4",
     ],
     cwd: new URL(".", import.meta.url).pathname,
@@ -239,7 +263,7 @@ Deno.test("render stroke drawing with --setting override", async () => {
       "--allow-all",
       drawingPath,
       "render",
-      "--outfile=-",
+      "--settings.filename=-",
       "--setting.strokeWidth=4",
     ],
     cwd: new URL(".", import.meta.url).pathname,
@@ -262,7 +286,7 @@ Deno.test("render stroke drawing with --s override", async () => {
       "--allow-all",
       drawingPath,
       "render",
-      "--outfile=-",
+      "--settings.filename=-",
       "--s.strokeWidth=4",
     ],
     cwd: new URL(".", import.meta.url).pathname,
@@ -305,7 +329,7 @@ Deno.test("render plain Record drawing without the Settings class", async () => 
       "--allow-all",
       drawingPath,
       "render",
-      "--outfile=-",
+      "--settings.filename=-",
       "--setting.strokeWidth=5",
     ],
     cwd: new URL(".", import.meta.url).pathname,
@@ -317,4 +341,135 @@ Deno.test("render plain Record drawing without the Settings class", async () => 
   // The drawing uses the plain record passed to Vormen, without Settings.
   assertStringIncludes(stdoutText, ">Vormen without Settings<");
   assertStringIncludes(stdoutText, 'stroke-width="5"');
+});
+
+Deno.test("render with a fixed filename backs up the previous run", async () => {
+  const dir = await Deno.makeTempDir();
+  const outfile = dir + "/flow.svg";
+  const run = () =>
+    new Deno.Command(Deno.execPath(), {
+      args: [
+        "run",
+        "--allow-all",
+        testDrawingPath,
+        "render",
+        "--settings.filename=" + outfile,
+      ],
+      cwd: new URL(".", import.meta.url).pathname,
+    }).output();
+
+  try {
+    const first = await run();
+    assertEquals(
+      first.code,
+      0,
+      `first run failed: ${new TextDecoder().decode(first.stderr)}`,
+    );
+    const second = await run();
+    assertEquals(
+      second.code,
+      0,
+      `second run failed: ${new TextDecoder().decode(second.stderr)}`,
+    );
+
+    const names: string[] = [];
+    for await (const entry of Deno.readDir(dir)) {
+      names.push(entry.name);
+    }
+    assertEquals(names.includes("flow.svg"), true);
+    const backups = names.filter((name) =>
+      name.match(/^flow-\d{4}-\d{2}-\d{2}-\d{2}-\d{2}-\d{2}\.svg$/)
+    );
+    assertEquals(
+      backups.length,
+      1,
+      `Expected exactly one timestamped backup, got ${names}`,
+    );
+    // The backup holds the first run's SVG, the target the second run's.
+    assertStringIncludes(await Deno.readTextFile(dir + "/flow.svg"), "<svg");
+    assertStringIncludes(
+      await Deno.readTextFile(dir + "/" + backups[0]),
+      "<svg",
+    );
+  } finally {
+    await Deno.remove(dir, { recursive: true });
+  }
+});
+
+Deno.test("render with backup=false overwrites without a backup", async () => {
+  const dir = await Deno.makeTempDir();
+  const outfile = dir + "/flow.svg";
+  const run = () =>
+    new Deno.Command(Deno.execPath(), {
+      args: [
+        "run",
+        "--allow-all",
+        testDrawingPath,
+        "render",
+        "--settings.filename=" + outfile,
+        "--settings.backup=false",
+      ],
+      cwd: new URL(".", import.meta.url).pathname,
+    }).output();
+
+  try {
+    assertEquals((await run()).code, 0);
+    assertEquals((await run()).code, 0);
+    const names: string[] = [];
+    for await (const entry of Deno.readDir(dir)) {
+      names.push(entry.name);
+    }
+    assertEquals(names, ["flow.svg"]);
+  } finally {
+    await Deno.remove(dir, { recursive: true });
+  }
+});
+
+Deno.test("render interpolates settings into the filename template", async () => {
+  const dir = await Deno.makeTempDir();
+  const command = new Deno.Command(Deno.execPath(), {
+    args: [
+      "run",
+      "--allow-all",
+      testDrawingPath,
+      "render",
+      "--settings.filename=" + dir + "/out-${settings.color}.svg",
+      "--setting.color=red",
+    ],
+    cwd: new URL(".", import.meta.url).pathname,
+  });
+  const { code, stderr } = await command.output();
+  assertEquals(
+    code,
+    0,
+    `exit code nonzero. Error: ${new TextDecoder().decode(stderr)}`,
+  );
+  const content = await Deno.readTextFile(dir + "/out-red.svg");
+  assertStringIncludes(content, "<svg");
+  await Deno.remove(dir, { recursive: true });
+});
+
+Deno.test("render fails loudly on an unknown filename variable", async () => {
+  const dir = await Deno.makeTempDir();
+  const command = new Deno.Command(Deno.execPath(), {
+    args: [
+      "run",
+      "--allow-all",
+      testDrawingPath,
+      "render",
+      "--settings.filename=" + dir + "/${bogus}.svg",
+    ],
+    cwd: new URL(".", import.meta.url).pathname,
+  });
+  const { code, stderr } = await command.output();
+  const stderrText = new TextDecoder().decode(stderr);
+  assertEquals(code !== 0, true, "Expected a nonzero exit code");
+  assertStringIncludes(stderrText, "bogus");
+  // No file was written.
+  const names: string[] = [];
+  for await (const entry of Deno.readDir(dir)) {
+    names.push(entry.name);
+  }
+  assertEquals(names, []);
+  await Deno.remove(dir, { recursive: true });
 });

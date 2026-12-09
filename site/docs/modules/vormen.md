@@ -12,8 +12,18 @@ We assume `deno run drawing.ts` where `drawing.ts` uses `Vormen`.
   a GUI with tools to play with it. Additionally, any settings will create a
   widget next to the drawing which we can adjust settings and have the drawing
   re-rendered with the changes.
-- `deno run drawing.ts render --outfile file.svg` will render the svg to the
-  file. Additionally, any settings can be overridden with
+- `deno run drawing.ts render` will render the svg to a file. The output path
+  comes from the reserved `filename` setting, a template that defaults to
+  `saves/${drawingname}-${timestamp}.svg`. Set it to a fixed path for a stable
+  file, or use placeholders: `--settings.filename='saves/${drawingname}-${settings.seed}.svg'`.
+  Available placeholders are `drawingname`, `timestamp`, and every setting as
+  `settings.<name>`; an unknown placeholder is an error. The value `-` writes
+  to stdout: `--settings.filename=-`. If the resolved path already exists, it
+  is first moved to a timestamped backup (`file-2026-01-01-00-00-00.svg`),
+  unless `--settings.backup=false`. Writes are atomic (temp file + rename), so
+  an auto-reloading image viewer never sees a half-written SVG — ideal with
+  `deno run -A --watch drawing.ts render --settings.filename=saves/drawing.svg`.
+  Additionally, any settings can be overridden with
   `--settings.theSettingName=bar` to render with that setting instead of the
   default from the drawing.
 

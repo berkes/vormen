@@ -76,6 +76,14 @@ Vormen(draw, defaults);
 deno init my-drawing && deno add jsr:@berkes/vormen
 ```
 
+Render a drawing to a file (the `filename` setting is a template;
+`saves/${drawingname}-${timestamp}.svg` by default, `-` for stdout, and an
+existing file is backed up to a timestamped name unless `backup=false`):
+
+```bash
+deno run drawing.ts render --settings.filename=saves/drawing.svg
+```
+
 ## Documentation
 
 The full documentation lives on the docs site:

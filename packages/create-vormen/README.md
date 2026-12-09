@@ -38,10 +38,10 @@ cd my-drawing
 deno run drawing.ts serve
 
 # Render to SVG file
-deno run drawing.ts render --outfile drawing.svg
+deno run drawing.ts render --settings.filename=drawing.svg
 
 # Render to stdout
-deno run drawing.ts render --outfile -
+deno run drawing.ts render --settings.filename=-
 ```
 
 ## Template

@@ -56,7 +56,7 @@ program
     console.log("\nNext steps:");
     console.log(`  cd ${name}`);
     console.log(`  deno run drawing.ts serve`);
-    console.log(`  deno run drawing.ts render --outfile drawing.svg`);
+    console.log(`  deno run drawing.ts render --settings.filename=drawing.svg`);
   });
 
 await program.parseAsync(process.argv);

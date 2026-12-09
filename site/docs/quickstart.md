@@ -72,7 +72,7 @@ In this example, we see a lot of things coming together.
 We can run it to generate an SVG:
 
 ```bash
-deno run drawing.ts render --outfile drawing.svg
+deno run drawing.ts render --settings.filename=drawing.svg
 ```
 
 ![readme-example](/img/readme-example.svg) (This is generated with
@@ -81,13 +81,13 @@ deno run drawing.ts render --outfile drawing.svg
 Or output to stdout.
 
 ```bash
-deno run drawing.ts render --outfile - > drawing.svg
+deno run drawing.ts render --settings.filename=- > drawing.svg
 ```
 
 Or override settings
 
 ```bash
-deno run drawing.ts render --outfile drawing.svg --settings.rotationStrength=10
+deno run drawing.ts render --settings.filename=drawing.svg --settings.rotationStrength=10
 ```
 
 Next: [Pick and choose](/pick-and-choose) for smaller setups, or the

@@ -3,6 +3,13 @@
 This document defines the domain-specific terminology used throughout the Vormen
 library.
 
+Backup
+: In render mode, when the resolved output path already exists, the existing
+  file is moved to a timestamped backup (`name-YYYY-MM-DD-HH-MM-SS.svg`, with
+  a `-2`, `-3`, ... counter on collision) before the new SVG is written.
+  Controlled by the reserved `backup` setting (default true). See Filename
+  template.
+
 Caption
 : Printable metadata rendered as plottable text (pen-stroke paths from a
   bundled stroke font) in the margin of a drawing. Set on a Drawing with
@@ -25,6 +32,15 @@ artwork with standard sizes, margins, and backgrounds.
   A Drawing is _locked_ by calling build(). Builder methods called on a locked
 Drawing warn in the console and return a new, unlocked Drawing; they cannot
 change what the earlier build() produced.
+
+Filename template
+: The reserved `filename` setting that decides the render-mode output path.
+  Defaults to `saves/${drawingname}-${timestamp}.svg`; the value `-` writes to
+  stdout. `${...}` placeholders are interpolated from a fixed allowlist only —
+  `drawingname` (the drawing script's basename), `timestamp`, and each setting
+  as `settings.<name>` — and are never evaluated as code; an unknown
+  placeholder throws. Writes are atomic (temp file + rename). See
+  [ADR-0009](adr/ADR-0009-Output-Filenames.md).
 
 Grid
 : A grid system for organizing cells in a drawing. Contains Grid and Cell

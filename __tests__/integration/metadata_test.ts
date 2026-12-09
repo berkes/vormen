@@ -25,7 +25,7 @@ async function render(extraArgs: string[] = []): Promise<string> {
       "--allow-all",
       drawingPath,
       "render",
-      "--outfile=-",
+      "--settings.filename=-",
       ...extraArgs,
     ],
     cwd,

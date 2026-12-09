@@ -15,7 +15,7 @@ async function runDrawing(args: string[]): Promise<RunResult> {
       "--allow-all",
       paletteDrawingPath,
       "render",
-      "--outfile=-",
+      "--settings.filename=-",
       ...args,
     ],
     cwd,

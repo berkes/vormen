@@ -2,56 +2,86 @@
  * Render module for Vormen drawings.
  *
  * This module provides the rendering functionality for the Vormen library.
+ * The output path comes from the `filename` setting (a template, see the
+ * filename module); the value `-` writes to stdout. Writes are atomic (temp
+ * file + rename), and an existing target is first moved to a timestamped
+ * backup unless the `backup` setting is false. See ADR-0009.
  */
 import type { DrawFunction, SettingsData } from "./types.ts";
+import type { SettingValue } from "../settings/settings.ts";
+import { backupPath, resolveFilename, timestampString } from "./filename.ts";
 
 /**
- * Generate default output filename in format: saves/[drawingfilename]-[iso-date-time-with-seconds].svg
+ * Whether backups are enabled. Defaults to true; only an explicit false
+ * (boolean or the CLI string "false") disables it.
  */
-function defaultOutfile(): string {
+function backupEnabled(value: SettingValue | undefined): boolean {
+  if (value === undefined) return true;
+  if (typeof value === "boolean") return value;
+  return String(value).toLowerCase() !== "false";
+}
+
+async function exists(path: string): Promise<boolean> {
   try {
-    const mainModule = Deno.mainModule;
-    const pathname = new URL(mainModule).pathname;
-    const basename = pathname.split("/").pop() || "drawing";
-    const filename = basename.replace(/\.[^.]+$/, "");
-    const now = new Date();
-    const timestamp =
-      now.toISOString().replace("T", "-").replace(/:/g, "-").split(".")[0];
-    return `saves/${filename}-${timestamp}.svg`;
+    await Deno.stat(path);
+    return true;
   } catch {
-    const now = new Date();
-    const timestamp =
-      now.toISOString().replace("T", "-").replace(/:/g, "-").split(".")[0];
-    return `saves/drawing-${timestamp}.svg`;
+    return false;
   }
 }
 
 /**
- * Write SVG to output.
- * If outfile is '-' or undefined, write to stdout.
- * Otherwise, write to the specified file.
+ * Write SVG to a file atomically: write to a temp file in the same directory,
+ * then rename it over the target, so readers never see a half-written file.
  */
 async function writeSvg(svg: string, outfile: string): Promise<void> {
   const dir = outfile.split("/").slice(0, -1).join("/");
   if (dir) {
     await Deno.mkdir(dir, { recursive: true });
   }
-  await Deno.writeTextFile(outfile, svg);
+  const tmp = `${outfile}.tmp-${crypto.randomUUID()}`;
+  try {
+    await Deno.writeTextFile(tmp, svg);
+    try {
+      await Deno.rename(tmp, outfile);
+    } catch {
+      // Windows cannot rename over an existing file.
+      await Deno.remove(outfile);
+      await Deno.rename(tmp, outfile);
+    }
+  } catch (error) {
+    await Deno.remove(tmp).catch(() => {});
+    throw error;
+  }
 }
 
 /**
  * Main render function - invoke the factory and write the SVG.
+ *
+ * The output path is resolved from the reserved `filename` setting (default
+ * `saves/${drawingname}-${timestamp}.svg`); `-` writes to stdout. When the
+ * resolved path already exists it is moved to a timestamped backup first,
+ * unless the reserved `backup` setting is false. The reserved settings are
+ * not passed on to the drawing.
  */
 export async function render(
   draw: DrawFunction,
   settings: SettingsData,
-  outfile?: string,
 ): Promise<void> {
-  const svg = await draw(settings);
+  const outfile = resolveFilename(settings);
+  const drawingSettings = { ...settings };
+  delete drawingSettings.filename;
+  delete drawingSettings.backup;
+  const svg = await draw(drawingSettings);
   if (outfile === "-") {
     console.log(svg);
-  } else {
-    const finalOutfile = outfile || defaultOutfile();
-    await writeSvg(svg, finalOutfile);
+    return;
   }
+  if (backupEnabled(settings.backup) && await exists(outfile)) {
+    await Deno.rename(
+      outfile,
+      await backupPath(outfile, timestampString(new Date())),
+    );
+  }
+  await writeSvg(svg, outfile);
 }

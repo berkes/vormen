@@ -6,6 +6,11 @@
  * It supports two modes:
  * - Render mode (default): renders the drawing to an SVG file on disk
  * - Serve mode: serves a web app with the SVG and a settings UI
+ *
+ * Render mode resolves its output path from the reserved `filename` setting
+ * (a template, default `saves/${drawingname}-${timestamp}.svg`, `-` for
+ * stdout) and backs up an existing target unless the reserved `backup`
+ * setting is false. See ADR-0009 and the filename module.
  */
 import { Option, program } from "commander";
 import {
@@ -14,6 +19,7 @@ import {
   type SettingsSchema,
 } from "../settings/settings.ts";
 import type { DrawFunction } from "./types.ts";
+import { DEFAULT_FILENAME } from "./filename.ts";
 import { render } from "./render.ts";
 import { serve } from "./server.ts";
 
@@ -28,10 +34,14 @@ export type VormenSettings<TSchema extends SettingsSchema> = TSchema;
  * Main Vormen function - the entry point for running a drawing.
  *
  * This function:
- * - Parses command-line arguments for options (--outfile, --serve, --port)
- *   and settings overrides (--settings.key=value)
+ * - Parses command-line arguments for options (--port) and settings
+ *   overrides (--settings.key=value)
  * - Merges command-line overrides with default settings
  * - Either renders to a file/stdout or starts a web server
+ *
+ * The runner injects two reserved settings into the defaults: `filename`
+ * (the output path template) and `backup` (back up an existing output file,
+ * default true). A drawing may define its own defaults for these keys.
  *
  * DrawFn and Vormen do not depend on the Settings class: the drawing receives
  * its settings as a SettingsData record and can parse them with
@@ -45,9 +55,14 @@ export function Vormen<TSchema extends SettingsSchema>(
   draw: DrawFunction,
   defaultSettings: VormenSettings<TSchema>,
 ): void {
-  const defaults: SettingsData = defaultSettings instanceof Settings
+  const ownDefaults: SettingsData = defaultSettings instanceof Settings
     ? defaultSettings.asRecord()
     : { ...defaultSettings };
+  const defaults: SettingsData = {
+    filename: DEFAULT_FILENAME,
+    backup: true,
+    ...ownDefaults,
+  };
   const settingsOpts = Object.entries(defaults).map(([name, def]) => ({
     name,
     default: String(def),
@@ -62,18 +77,16 @@ export function Vormen<TSchema extends SettingsSchema>(
     )
     .option("-p,--port <port>", "Port to listen on", "1337")
     .action(({ port }) => {
-      serve(draw, defaults, port);
+      serve(draw, ownDefaults, port);
     });
   const renderCommand = program
     .command("render")
-    .description("Render your drawing to a file or stdout")
-    .option(
-      "-o,--outfile <outfile>",
-      "Output file path. Use - for stdout. If omitted, saves to saves/[drawingfilename]-[timestamp].svg",
+    .description(
+      "Render your drawing to a file (see --settings.filename) or stdout",
     )
     .action(async (opts) => {
       const overrides = extractSettings(opts);
-      await render(draw, { ...defaults, ...overrides }, opts.outfile);
+      await render(draw, { ...defaults, ...overrides });
     });
   const extractSettings = (opts: object): SettingsData => {
     const prefixes = ["s.", "setting.", "settings."];

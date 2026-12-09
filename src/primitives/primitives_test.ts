@@ -2,7 +2,8 @@
  * Unit tests for Point and Vector primitives.
  */
 import { Line } from "./line.ts";
-import { Point, Vector } from "./point.ts";
+import { Point } from "./point.ts";
+import { Vector } from "./vector.ts";
 import {
   assert,
   assertAlmostEquals,

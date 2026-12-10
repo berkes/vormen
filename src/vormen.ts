@@ -52,6 +52,7 @@ export {
   type PathSegment,
 } from "./path/path_builder.ts";
 export { RoundedPathBuilder } from "./path/rounded_path_builder.ts";
+export { HobbyPathBuilder } from "./path/hobby_path_builder.ts";
 
 // Grid domain
 export { Cell, Grid } from "./grid/grid.ts";

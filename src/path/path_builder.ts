@@ -111,6 +111,14 @@ export class PathBuilder {
     return this._points;
   }
 
+  /**
+   * Whether the built path is closed with a `Z` segment. Subclasses use this
+   * in buildSegments() to render closed paths consistently.
+   */
+  protected get closed(): boolean {
+    return this._closed;
+  }
+
   get start(): Point {
     return this._points[0]!;
   }

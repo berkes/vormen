@@ -61,8 +61,9 @@ Metadata
 
 Path
 : Building SVG path data strings from points. Contains the PathBuilder
-(angular paths with straight lines) and RoundedPathBuilder (paths with
-rounded corners) classes.
+(angular paths with straight lines), RoundedPathBuilder (paths with
+rounded corners) and HobbyPathBuilder (smooth Hobby curves as cubic bezier
+segments) classes.
 
 PathArray
 : An SVG path in multi-dimensional array form: a list of path segments, each

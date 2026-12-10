@@ -17,19 +17,18 @@ Contains the PathBuilder, RoundedPathBuilder and HobbyPathBuilder classes.
   never overlap on close-together points.
 - **HobbyPathBuilder**: Extends PathBuilder to draw a smooth curve through the
   points using John Hobby's algorithm (via the
-  [hobby-curve](https://www.npmjs.com/package/hobby-curve) package). The curve
-  is flattened into straight line segments, so the built path consists of only
-  `M`, `L` and `Z` commands. Set the maximum length of each line segment with
-  `.withSegmentLength(length)` (defaults to 1). The `points` getter still
-  returns the original points, not the flattened segment points.
+  [hobby-curve](https://www.npmjs.com/package/hobby-curve) package). The cubic
+  bezier segments are emitted as `C` commands, so the built path consists of
+  only `M`, `C` and `Z` commands. The `points` getter still returns the
+  original points, not the bezier control points.
 
 All builders are constructed from points, so a path built with one can be
 re-drawn with the other by re-using the points, e.g.
 `new RoundedPathBuilder(linearPath.points)`.
 
-All builder methods (`withClosed()`, `push()`, `withRounding()`,
-`withRoundingConstrained()` and `withSegmentLength()`) return a new builder and
-leave the builder they were called on unchanged.
+All builder methods (`withClosed()`, `push()`, `withRounding()` and
+`withRoundingConstrained()`) return a new builder and leave the builder they
+were called on unchanged.
 
 ## Example
 

@@ -108,10 +108,9 @@ Deno.test("Drawing renders a path from HobbyPathBuilder", async (t) => {
   const drawing = new Drawing().withSize(120, 60);
   const canvas = drawing.build();
 
-  // A hobby curve through a zigzag, flattened into L segments of length 2,
-  // closed so the curve wraps smoothly back to its start.
-  const hobby = new HobbyPathBuilder(zigzag(40)).withSegmentLength(2)
-    .withClosed(true);
+  // A hobby curve through a zigzag, closed so the curve wraps smoothly
+  // back to its start.
+  const hobby = new HobbyPathBuilder(zigzag(40)).withClosed(true);
   canvas.path(hobby.build()).id("hobby-closed").fill("none").stroke({
     color: "black",
     width: 1,

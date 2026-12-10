@@ -5,7 +5,7 @@ title: Path
 
 Building SVG path data strings from points, as defined in the
 [w3c SVG Spec on PathData](https://www.w3.org/TR/SVG/paths.html#PathData).
-Contains the PathBuilder and RoundedPathBuilder classes.
+Contains the PathBuilder, RoundedPathBuilder and HobbyPathBuilder classes.
 
 - **PathBuilder**: Builds an angular path (straight line segments) from a list
   of points. Uses the builder pattern: `new PathBuilder(points)`, optionally
@@ -15,14 +15,21 @@ Contains the PathBuilder and RoundedPathBuilder classes.
   quadratic bezier curve. Set the corner radius with `.withRounding(radius)` and
   optionally `.withRoundingConstrained(true)` to shrink the radius so corners
   never overlap on close-together points.
+- **HobbyPathBuilder**: Extends PathBuilder to draw a smooth curve through the
+  points using John Hobby's algorithm (via the
+  [hobby-curve](https://www.npmjs.com/package/hobby-curve) package). The curve
+  is flattened into straight line segments, so the built path consists of only
+  `M`, `L` and `Z` commands. Set the maximum length of each line segment with
+  `.withSegmentLength(length)` (defaults to 1). The `points` getter still
+  returns the original points, not the flattened segment points.
 
-Both builders are constructed from points, so a path built with one can be
+All builders are constructed from points, so a path built with one can be
 re-drawn with the other by re-using the points, e.g.
 `new RoundedPathBuilder(linearPath.points)`.
 
-All builder methods (`withClosed()`, `push()`, `withRounding()` and
-`withRoundingConstrained()`) return a new builder and leave the builder they
-were called on unchanged.
+All builder methods (`withClosed()`, `push()`, `withRounding()`,
+`withRoundingConstrained()` and `withSegmentLength()`) return a new builder and
+leave the builder they were called on unchanged.
 
 ## Example
 

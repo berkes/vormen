@@ -1,11 +1,13 @@
 /**
  * Integration test for the Path domain: builds predictable paths with
- * PathBuilder and RoundedPathBuilder and draws them into one SVG through our
- * Drawing, by passing the built path data strings to SVG.Path.
+ * PathBuilder, RoundedPathBuilder and HobbyPathBuilder and draws them into
+ * one SVG through our Drawing, by passing the built path data strings to
+ * SVG.Path.
  */
 import { assertStringIncludes } from "@std/assert";
 import {
   Drawing,
+  HobbyPathBuilder,
   PathBuilder,
   Point,
   RoundedPathBuilder,
@@ -98,6 +100,27 @@ Deno.test("Drawing renders paths from PathBuilder and RoundedPathBuilder", async
   assertStringIncludes(svg, `d="${open.build()}"`);
   assertStringIncludes(svg, `d="${unconstrained.build()}"`);
   assertStringIncludes(svg, `d="${constrained.build()}"`);
+
+  await t.assertSnapshot(svg);
+});
+
+Deno.test("Drawing renders a path from HobbyPathBuilder", async (t) => {
+  const drawing = new Drawing().withSize(120, 60);
+  const canvas = drawing.build();
+
+  // A hobby curve through a zigzag, flattened into L segments of length 2,
+  // closed so the curve wraps smoothly back to its start.
+  const hobby = new HobbyPathBuilder(zigzag(40)).withSegmentLength(2)
+    .withClosed(true);
+  canvas.path(hobby.build()).id("hobby-closed").fill("none").stroke({
+    color: "black",
+    width: 1,
+  });
+
+  const svg = drawing.svg();
+
+  // Confirm the exact path data string made it into the SVG XML
+  assertStringIncludes(svg, `d="${hobby.build()}"`);
 
   await t.assertSnapshot(svg);
 });

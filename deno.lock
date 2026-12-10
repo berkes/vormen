@@ -16,6 +16,7 @@
     "npm:@svgdotjs/svg.js@^3.2.8": "3.2.8",
     "npm:alea@^1.0.1": "1.0.1",
     "npm:commander@15": "15.0.0",
+    "npm:hobby-curve@~0.2.1": "0.2.1",
     "npm:jsdom@^30.1.0": "30.1.0",
     "npm:path-intersection@*": "4.2.1",
     "npm:path-intersection@^4.2.1": "4.2.1",
@@ -215,6 +216,9 @@
         "unicode-trie"
       ]
     },
+    "hobby-curve@0.2.1": {
+      "integrity": "sha512-QGHJFGYJ3Svll8YKMuDEa4GfrDYgVCe+wfiAVAVLk6ZZf+X19JM/HUPErpTRHdtosk1U+V4MY4k/4BDI1vaFHg=="
+    },
     "html-encoding-sniffer@6.0.0": {
       "integrity": "sha512-CV9TW3Y3f8/wT0BRFc1/KAVQ3TUHiXmaAb6VW9vtiMFf7SLoMd1PdAc4W3KFOFETBJUb90KatHqlsZMWV+R9Gg==",
       "dependencies": [
@@ -392,6 +396,7 @@
       "npm:@svgdotjs/svg.js@^3.2.8",
       "npm:alea@^1.0.1",
       "npm:commander@15",
+      "npm:hobby-curve@~0.2.1",
       "npm:jsdom@^30.1.0",
       "npm:path-intersection@^4.2.1",
       "npm:simplex-noise@^4.0.3",

@@ -2,8 +2,8 @@
  * Remark plugin for the Vormen docs site: ```` ```vorm ```` fenced blocks.
  *
  * At build time, every ```vorm / ```vormen block is:
- *   1. executed through Vormen (`deno run <tmpfile> render -o -`) to produce
- *      an SVG,
+ *   1. executed through Vormen (`deno run <tmpfile> render --settings.filename=-`)
+ *      to produce an SVG,
  *   2. rewritten to a normal ```ts block so Docusaurus/Prism highlights it,
  *   3. followed by a <figure><img> with the rendered SVG as a data URI,
  *   4. written to site/static/downloads/<name>.ts so the page can offer the
@@ -154,8 +154,7 @@ export function runVormenSnippetWithDeno(
         `--allow-write=${tmpDir}`,
         file,
         "render",
-        "-o",
-        "-",
+        "--settings.filename=-",
       ];
       for (const [key, value] of Object.entries(settings)) {
         args.push(`--setting.${key}=${value}`);

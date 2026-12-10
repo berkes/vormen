@@ -196,6 +196,12 @@ Deno.test("Vector.static lerp()", () => {
   assertEquals(result.y, 5);
 });
 
+Deno.test("Vector.static unit()", () => {
+  const result = Vector.unit();
+  assertEquals(result.x, 1);
+  assertEquals(result.y, 1);
+});
+
 Deno.test("Vector.dist() - distance between vectors", () => {
   const a = new Vector(0, 0);
   const b = new Vector(3, 4);

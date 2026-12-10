@@ -119,6 +119,10 @@ export class Vector {
     return new Vector(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t);
   }
 
+  static unit(): Vector {
+    return new Vector(1, 1);
+  }
+
   dist(otherVec: Vector): number {
     return Math.sqrt(
       Math.pow(this.x - otherVec.x, 2) + Math.pow(this.y - otherVec.y, 2),

@@ -6,7 +6,8 @@
  * Container (Group) positioned at the margin offset, ready for drawing.
  *
  * Features:
- * - Standard size presets (A3, A4, A5)
+ * - Standard size presets (A3, A4, A5, Postcard, and digital sizes like
+ *   Post, Story, Display16x9HD, Phone20x9 at 1 unit = 1 px)
  * - Margin support
  * - Background color support
  * - Definition elements support
@@ -40,20 +41,28 @@ function mm(millimeters: number): number {
 /**
  * Standard sizes a drawing can take, e.g. StandardSize.A4.
  *
- * Physical paper sizes (A-series now; letter, legal, postcard etc. later) and
- * digital sizes (instagram, hd, 4k etc. later) all live in this one enum and
- * the STANDARD_SIZES map. Never add a size as a separate const or builder
- * method; add it here and to the map instead.
+ * Physical paper sizes (A-series, postcard) and digital sizes (post, story,
+ * display, phone) all live in this one enum and the STANDARD_SIZES map. Never
+ * add a size as a separate const or builder method; add it here and to the
+ * map instead.
  */
 export enum StandardSize {
   A3 = "A3",
   A4 = "A4",
   A5 = "A5",
   Postcard = "Postcard",
+  Post = "Post",
+  Story = "Story",
+  Display16x9HD = "Display16x9HD",
+  Phone20x9 = "Phone20x9",
 }
 
 /**
  * Map of standard sizes to their dimensions in user units.
+ *
+ * Physical sizes are converted from millimeters. Digital sizes are in
+ * pixels with a pixel/unit of 1: one user unit is exactly one pixel, so the
+ * values are used as-is.
  */
 const STANDARD_SIZES: Record<StandardSize, { width: number; height: number }> =
   {
@@ -61,6 +70,11 @@ const STANDARD_SIZES: Record<StandardSize, { width: number; height: number }> =
     A4: { width: mm(210), height: mm(297) },
     A5: { width: mm(148), height: mm(210) },
     Postcard: { width: mm(105), height: mm(148) },
+    // Digital sizes: 1 user unit = 1 px
+    Post: { width: 1080, height: 1080 }, // Instagram square post
+    Story: { width: 1080, height: 1920 }, // Instagram story
+    Display16x9HD: { width: 1920, height: 1080 }, // 16:9 HD display
+    Phone20x9: { width: 1080, height: 2400 }, // 20:9 phone screen, portrait
   };
 
 /**

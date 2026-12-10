@@ -65,6 +65,28 @@ Deno.test("withStandardSize() sets the drawing dimensions in user units", () => 
   assertAlmostEquals(a5.outerHeight, 793.70, 0.01); // 210mm
 });
 
+Deno.test("withStandardSize() sets digital sizes in pixels, 1 unit = 1 px", () => {
+  const post = new Drawing(svgElement()).withStandardSize(StandardSize.Post);
+  assertEquals(post.outerWidth, 1080); // Instagram square post
+  assertEquals(post.outerHeight, 1080);
+
+  const story = new Drawing(svgElement()).withStandardSize(StandardSize.Story);
+  assertEquals(story.outerWidth, 1080); // Instagram story
+  assertEquals(story.outerHeight, 1920);
+
+  const display = new Drawing(svgElement()).withStandardSize(
+    StandardSize.Display16x9HD,
+  );
+  assertEquals(display.outerWidth, 1920); // 16:9 HD
+  assertEquals(display.outerHeight, 1080);
+
+  const phone = new Drawing(svgElement()).withStandardSize(
+    StandardSize.Phone20x9,
+  );
+  assertEquals(phone.outerWidth, 1080); // 20:9 phone screen, portrait
+  assertEquals(phone.outerHeight, 2400);
+});
+
 Deno.test("withSize() sets the drawing dimensions", () => {
   const drawing = new Drawing(svgElement()).withSize(300, 400);
 

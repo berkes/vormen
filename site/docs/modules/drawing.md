@@ -5,8 +5,17 @@ title: Drawing
 
 The basis of SVG creation. Contains the Drawing class for building SVG artwork
 with standard sizes, margins, and backgrounds. This is a simplified API that
-wraps svg.js to create drawings with standard size presets (A3, A4, A5), margin
-support, and background color support.
+wraps svg.js to create drawings with standard size presets (A3, A4, A5,
+Postcard), margin support, and background color support.
+
+Next to the physical paper sizes, `StandardSize` also has digital sizes for
+screens and social media. Digital sizes are defined in pixels with a
+pixel/unit of 1, so one user unit is exactly one pixel:
+
+- `StandardSize.Post`: 1080 x 1080, a square Instagram post
+- `StandardSize.Story`: 1080 x 1920, an Instagram story
+- `StandardSize.Display16x9HD`: 1920 x 1080, a 16:9 HD display
+- `StandardSize.Phone20x9`: 1080 x 2400, a 20:9 phone screen (portrait)
 
 Definition elements (e.g. gradients or reusable shapes) are set with
 `withDefs(elements)`, where each element is an svg.js `Element`. They are placed

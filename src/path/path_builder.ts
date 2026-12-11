@@ -48,7 +48,7 @@ function renderSegment([command, ...args]: PathSegment): string {
 
 export class PathBuilder {
   private _points: Point[];
-  private _closed: boolean = false;
+  protected _closed: boolean = false;
 
   constructor(points: Point[]) {
     this._points = points;

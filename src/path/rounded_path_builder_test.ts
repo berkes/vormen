@@ -17,12 +17,12 @@ class ExposedRoundedPathBuilder extends RoundedPathBuilder {
 }
 
 Deno.test("withRounding returns a distinct builder and leaves the original unchanged", () => {
-  const builder = new RoundedPathBuilder([p(0, 0), p(10, 10)]);
+  const builder = new RoundedPathBuilder([p(0, 0), p(10, 0), p(10, 10)]);
   const result = builder.withRounding(5);
 
   assertNotStrictEquals(result, builder);
-  assertEquals(builder.build(), "M0 0L0 0Q0 0,0 0L10 10Q10 10,10 10");
-  assert(result.build() !== builder.build());
+  assertEquals(builder.build(), "M0 0L10 0Q10 0,10 0L10 10");
+  assertEquals(result.build(), "M0 0L5 0Q10 0,10 5L10 10");
 });
 
 Deno.test("withRoundingConstrained returns a distinct builder and leaves the original unchanged", () => {
@@ -159,5 +159,23 @@ Deno.test("buildSegments() returns M/L/Q segments; array() appends Z when closed
   assertEquals(
     builder.build(),
     "M0 2L0 2Q0 0,2 0L8 0Q10 0,10 2L10 8Q10 10,8 10L2 10Q0 10,0 8Z",
+  );
+});
+
+Deno.test("open path keeps begin and end at their exact start and end points", () => {
+  const builder = new ExposedRoundedPathBuilder([
+    p(0, 0),
+    p(10, 0),
+    p(10, 10),
+    p(0, 10),
+  ])
+    .withRounding(2);
+
+  // Begin and end do not bend towards each other as if the path were closed.
+  assertEquals(builder.segments()[0], ["M", 0, 0]);
+  assertEquals(builder.segments().at(-1), ["L", 0, 10]);
+  assertEquals(
+    builder.build(),
+    "M0 0L8 0Q10 0,10 2L10 8Q10 10,8 10L0 10",
   );
 });

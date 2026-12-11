@@ -37,7 +37,20 @@ export class RoundedPathBuilder extends PathBuilder {
 
   protected override buildSegments(): PathArray {
     const segments: PathArray = [];
+    const lastIdx = this.points.length - 1;
+
     this.points.forEach((point, idx) => {
+      // On an open path the begin and end stay where they are, instead of
+      // bending towards each other as if the path were closed.
+      if (!this._closed && idx === 0) {
+        segments.push(["M", point.x, point.y]);
+        return;
+      }
+      if (!this._closed && idx === lastIdx) {
+        segments.push(["L", point.x, point.y]);
+        return;
+      }
+
       const prev = this.getCyclic(idx - 1);
       const next = this.getCyclic(idx + 1);
 
@@ -51,7 +64,7 @@ export class RoundedPathBuilder extends PathBuilder {
       const newPoint1 = point.pointAtDistanceTowards(prev, radius);
       const newPoint2 = point.pointAtDistanceTowards(next, radius);
 
-      if (point == this.start) {
+      if (idx === 0) {
         segments.push(["M", newPoint1.x, newPoint1.y]);
       }
 

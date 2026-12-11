@@ -41,6 +41,20 @@ export class Vector {
   }
 
   /**
+   * Angle of this vector in radians.
+   * Calculated using Math.atan2 which gives the angle in the correct quadrant.
+   *
+   * @example
+   * const v = new Vector(1, 1);
+   * console.log(v.angle); // ~0.785 (π/4 radians)
+   * const v = new Vector(-1, -1);
+   * console.log(v.angle); // ~-2.356 (5π/4 radians)
+   */
+  get angle(): number {
+    return Math.atan2(this.y, this.x);
+  }
+
+  /**
    * Returns a unit vector in the same direction as this vector.
    * A unit vector has a length of 1.
    *

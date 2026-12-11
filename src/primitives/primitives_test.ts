@@ -136,6 +136,21 @@ Deno.test("Vector.length - negative components", () => {
   assertEquals(v.length, 5);
 });
 
+Deno.test("Vector.angle - simple case", () => {
+  const v = new Vector(1, 1);
+  assertEquals(v.angle, Math.PI / 4);
+});
+
+Deno.test("Vector.angle - zero vector", () => {
+  const v = new Vector(0, 0);
+  assertEquals(v.angle, 0);
+});
+
+Deno.test("Vector.angle - negative components", () => {
+  const v = new Vector(-1, -1);
+  assertEquals(v.angle, -3 * Math.PI / 4);
+});
+
 Deno.test("Vector.normalized - simple case", () => {
   const v = new Vector(3, 4);
   const normalized = v.normalized;

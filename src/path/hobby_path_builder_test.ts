@@ -83,6 +83,26 @@ Deno.test("withClosed returns a distinct builder and leaves the original unchang
   assert(closed.build().includes("Z"));
 });
 
+Deno.test("withSorted returns a distinct HobbyPathBuilder with Hilbert-sorted points", () => {
+  // Scrambled 4x4 lattice subset; canonical Hilbert order of these points
+  // is (0,0), (1,0), (1,1), (0,1), (3,0)
+  const builder = new HobbyPathBuilder([
+    p(3, 0),
+    p(0, 1),
+    p(1, 0),
+    p(0, 0),
+    p(1, 1),
+  ]);
+  const sorted = builder.withSorted();
+
+  assertNotStrictEquals(sorted, builder);
+  assert(sorted instanceof HobbyPathBuilder);
+  assertEquals(sorted.points, [p(0, 0), p(1, 0), p(1, 1), p(0, 1), p(3, 0)]);
+  // The curve still starts at the first sorted point
+  assert(sorted.build().startsWith("M0 0"));
+  assertEquals(builder.points, [p(3, 0), p(0, 1), p(1, 0), p(0, 0), p(1, 1)]);
+});
+
 Deno.test("push returns a distinct builder and keeps the HobbyPathBuilder type", () => {
   const builder = new HobbyPathBuilder([p(0, 0), p(10, 0)]);
   const pushed = builder.push(p(20, 10));

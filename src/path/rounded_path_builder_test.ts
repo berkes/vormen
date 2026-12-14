@@ -52,6 +52,25 @@ Deno.test("copies keep the rounding when chained through base-class methods", ()
   assert(pushed.build().includes("Q"));
 });
 
+Deno.test("withSorted returns a distinct RoundedPathBuilder with Hilbert-sorted points and keeps the rounding", () => {
+  // Scrambled 4x4 lattice subset; canonical Hilbert order of these points
+  // is (0,0), (1,0), (1,1), (0,1), (3,0)
+  const builder = new RoundedPathBuilder([
+    p(3, 0),
+    p(0, 1),
+    p(1, 0),
+    p(0, 0),
+    p(1, 1),
+  ]).withRounding(0.5);
+  const sorted = builder.withSorted();
+
+  assertNotStrictEquals(sorted, builder);
+  assert(sorted instanceof RoundedPathBuilder);
+  assertEquals(sorted.points, [p(0, 0), p(1, 0), p(1, 1), p(0, 1), p(3, 0)]);
+  assert(sorted.build().includes("Q"));
+  assertEquals(builder.points, [p(3, 0), p(0, 1), p(1, 0), p(0, 0), p(1, 1)]);
+});
+
 Deno.test("chain multiple builder methods", () => {
   const builder = new RoundedPathBuilder([p(0, 0), p(10, 10)])
     .withRounding(5)

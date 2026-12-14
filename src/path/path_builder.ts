@@ -12,6 +12,7 @@
  */
 import type { PathCommand } from "@svgdotjs/svg.js";
 import type { Point } from "../primitives/point.ts";
+import { hilbertSort } from "./hilbert_sort.ts";
 
 /**
  * PathSegment - a single segment of an SVG path: a command letter followed by
@@ -74,6 +75,17 @@ export class PathBuilder {
   push(point: Point): this {
     const copy = this._copy();
     copy._points.push(point);
+    return copy;
+  }
+
+  /**
+   * Returns a copy of this builder with its points sorted along a Hilbert
+   * space-filling curve (CGAL's `hilbert_sort`), so that points that are
+   * close together in the plane also end up next to each other in the path.
+   */
+  withSorted(): this {
+    const copy = this._copy();
+    copy._points = hilbertSort(this._points);
     return copy;
   }
 

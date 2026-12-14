@@ -104,6 +104,56 @@ Deno.test("Drawing renders paths from PathBuilder and RoundedPathBuilder", async
   await t.assertSnapshot(svg);
 });
 
+Deno.test("Drawing renders Hilbert-sorted paths from all PathBuilder variants", async (t) => {
+  const drawing = new Drawing().withSize(120, 60);
+  const canvas = drawing.build();
+
+  // A scrambled subset of a 4x4 lattice; withSorted() orders the points
+  // along the Hilbert curve through their bounding box.
+  const scrambled = [
+    p(36, 12),
+    p(12, 36),
+    p(0, 12),
+    p(24, 0),
+    p(36, 0),
+    p(0, 0),
+    p(12, 0),
+    p(24, 24),
+  ];
+
+  // Angular open path through the sorted points
+  const linear = new PathBuilder(scrambled).withSorted();
+  canvas.path(linear.build()).id("linear-sorted").fill("none").stroke({
+    color: "black",
+    width: 1,
+  });
+
+  // Rounded closed path through the same sorted points
+  const rounded = new RoundedPathBuilder(scrambled).withSorted()
+    .withRounding(3)
+    .withClosed(true);
+  canvas.path(rounded.build()).id("rounded-sorted").fill("none").stroke({
+    color: "black",
+    width: 1,
+  });
+
+  // Hobby curve through the same sorted points
+  const hobby = new HobbyPathBuilder(scrambled).withSorted();
+  canvas.path(hobby.build()).id("hobby-sorted").fill("none").stroke({
+    color: "black",
+    width: 1,
+  });
+
+  const svg = drawing.svg();
+
+  // Confirm the exact path data strings made it into the SVG XML
+  assertStringIncludes(svg, `d="${linear.build()}"`);
+  assertStringIncludes(svg, `d="${rounded.build()}"`);
+  assertStringIncludes(svg, `d="${hobby.build()}"`);
+
+  await t.assertSnapshot(svg);
+});
+
 Deno.test("Drawing renders a path from HobbyPathBuilder", async (t) => {
   const drawing = new Drawing().withSize(120, 60);
   const canvas = drawing.build();

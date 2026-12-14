@@ -56,6 +56,35 @@ Deno.test("withClosed returns a distinct builder and leaves the original unchang
   assertEquals(result.build(), "M0 0L0 0L10 10Z");
 });
 
+Deno.test("withSorted returns a distinct builder with points in Hilbert curve order and leaves the original unchanged", () => {
+  // Scrambled subset of the 4x4 lattice; the canonical Hilbert order of
+  // these points is (0,0), (1,0), (1,1), (0,1), (3,0)
+  const builder = new PathBuilder([
+    p(3, 0),
+    p(0, 1),
+    p(1, 0),
+    p(0, 0),
+    p(1, 1),
+  ]);
+  const result = builder.withSorted();
+
+  assertNotStrictEquals(result, builder);
+  assertEquals(result.points, [p(0, 0), p(1, 0), p(1, 1), p(0, 1), p(3, 0)]);
+  assertEquals(result.build(), "M0 0L0 0L1 0L1 1L0 1L3 0");
+  assertEquals(builder.points, [p(3, 0), p(0, 1), p(1, 0), p(0, 0), p(1, 1)]);
+  assertEquals(builder.build(), "M3 0L3 0L0 1L1 0L0 0L1 1");
+});
+
+Deno.test("withSorted chains with other builder methods", () => {
+  // On the 2x2 lattice the Hilbert order is (0,0), (0,1), (1,1), (1,0)
+  const builder = new PathBuilder([p(0, 0), p(1, 0), p(1, 1)])
+    .withSorted()
+    .withClosed(true);
+
+  assertEquals(builder.points, [p(0, 0), p(1, 1), p(1, 0)]);
+  assertEquals(builder.build(), "M0 0L0 0L1 1L1 0Z");
+});
+
 Deno.test("push returns a distinct builder and leaves the original unchanged", () => {
   const builder = new PathBuilder([p(0, 0), p(10, 10)]);
   const result = builder.push(p(20, 20));

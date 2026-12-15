@@ -4,8 +4,12 @@
  * This module provides the rendering functionality for the Vormen library.
  * The output path comes from the `filename` setting (a template, see the
  * filename module); the value `-` writes to stdout. Writes are atomic (temp
- * file + rename), and an existing target is first moved to a timestamped
- * backup unless the `backup` setting is false. See ADR-0009.
+ * file + rename over the target), and an existing target is first preserved
+ * as a timestamped backup (hard link, or atomic copy as fallback) unless the
+ * `backup` setting is false. The target path itself is never renamed away:
+ * move-tracking file watchers (GIO WATCH_MOVES, inotify rename pairs, e.g.
+ * GNOME Loupe) follow a renamed file to its new name, while an in-place
+ * rename-over is the event they reload on. See ADR-0009.
  */
 import type { DrawFunction, SettingsData } from "./types.ts";
 import type { SettingValue } from "../settings/settings.ts";
@@ -56,13 +60,38 @@ async function writeSvg(svg: string, outfile: string): Promise<void> {
 }
 
 /**
+ * Preserve an existing output file under a backup name without moving it:
+ * hard-link it (O(1), atomic, preserves all metadata), falling back to an
+ * atomic copy (temp file + rename) where hard links are unsupported. The
+ * target path is left untouched here; writeSvg then replaces it in place via
+ * rename, so path-watching viewers reload the stable path instead of
+ * following the file to the backup name.
+ */
+async function backupExisting(outfile: string, backup: string): Promise<void> {
+  try {
+    await Deno.link(outfile, backup);
+    return;
+  } catch {
+    // No hard-link support (or cross-device): fall through to an atomic copy.
+  }
+  const tmp = `${backup}.tmp-${crypto.randomUUID()}`;
+  try {
+    await Deno.copyFile(outfile, tmp);
+    await Deno.rename(tmp, backup);
+  } catch (error) {
+    await Deno.remove(tmp).catch(() => {});
+    throw error;
+  }
+}
+
+/**
  * Main render function - invoke the factory and write the SVG.
  *
  * The output path is resolved from the reserved `filename` setting (default
  * `saves/${drawingname}-${timestamp}.svg`); `-` writes to stdout. When the
- * resolved path already exists it is moved to a timestamped backup first,
- * unless the reserved `backup` setting is false. The reserved settings are
- * not passed on to the drawing.
+ * resolved path already exists it is preserved as a timestamped backup
+ * first, unless the reserved `backup` setting is false. The reserved settings
+ * are not passed on to the drawing.
  */
 export async function render(
   draw: DrawFunction,
@@ -78,7 +107,7 @@ export async function render(
     return;
   }
   if (backupEnabled(settings.backup) && await exists(outfile)) {
-    await Deno.rename(
+    await backupExisting(
       outfile,
       await backupPath(outfile, timestampString(new Date())),
     );

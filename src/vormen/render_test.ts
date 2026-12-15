@@ -2,6 +2,7 @@ import {
   assert,
   assertEquals,
   assertMatch,
+  assertNotEquals,
   assertRejects,
   assertStringIncludes,
 } from "@std/assert";
@@ -107,6 +108,32 @@ Deno.test("render backs up an existing file by default", async () => {
     // ... and the old file survived as a timestamped backup.
     const files = await readDir(dir);
     assertEquals(files.length, 2);
+    const backup = files.find((name) =>
+      name.match(/^out-\d{4}-\d{2}-\d{2}-\d{2}-\d{2}-\d{2}\.svg$/)
+    );
+    assert(backup !== undefined, `Expected a timestamped backup, got ${files}`);
+    assertEquals(await Deno.readTextFile(`${dir}/${backup}`), "OLD CONTENT");
+  } finally {
+    await Deno.remove(dir, { recursive: true });
+  }
+});
+
+Deno.test("render replaces the target in place instead of moving it away", async () => {
+  const dir = await Deno.makeTempDir();
+  const draw = (_settings: SettingsData) => drawingSvg();
+  try {
+    await Deno.writeTextFile(`${dir}/out.svg`, "OLD CONTENT");
+    const before = await Deno.stat(`${dir}/out.svg`);
+    await render(draw, { filename: `${dir}/out.svg` });
+    // The path now points at a NEW inode (atomic rename-over), so viewers
+    // watching the path reload it; move-tracking viewers are not followed
+    // off to the backup name.
+    const after = await Deno.stat(`${dir}/out.svg`);
+    if (before.ino !== null && after.ino !== null) {
+      assertNotEquals(after.ino, before.ino);
+    }
+    // The backup still holds the old content.
+    const files = await readDir(dir);
     const backup = files.find((name) =>
       name.match(/^out-\d{4}-\d{2}-\d{2}-\d{2}-\d{2}-\d{2}\.svg$/)
     );

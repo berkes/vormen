@@ -3,7 +3,7 @@
 |           |                      |
 | --------- | -------------------- |
 | Status    | Accepted             |
-| Date      | 2026-12-08           |
+| Date      | 2026-12-15           |
 | Deciders  | Bèr Kessels (berkes) |
 | Consulted | —                    |
 
@@ -65,10 +65,18 @@ timestamp-addressed outputs.
   literally and never re-scanned, so a setting value containing `${...}` cannot
   trigger further interpolation. The value `-` writes to stdout.
 - `settings.backup` (boolean, default `true`): when the resolved path already
-  exists, it is first moved to `<name>-<timestamp>.svg` (with a `-2`, `-3`, ...
-  suffix on collision) in the same directory. With the default template this
-  only triggers on same-second collisions; with a stable template it preserves
-  every run. `--settings.backup=false` restores plain overwrite.
+  exists, it is first preserved as `<name>-<timestamp>.svg` (with a `-2`, `-3`,
+  ... suffix on collision) in the same directory — by hard link where the
+  filesystem supports it, otherwise by an atomic copy (temp file + rename) — and
+  the target is then replaced in place by the atomic write below. With the
+  default template this only triggers on same-second collisions; with a stable
+  template it preserves every run. `--settings.backup=false` restores plain
+  overwrite. The existing file is deliberately _not_ renamed to the backup name:
+  move-tracking file watchers (GIO `WATCH_MOVES`, inotify rename pairs — e.g.
+  GNOME Loupe) follow a renamed file to its new name, so renaming
+  `saves/foo.svg` away would make the viewer keep showing the backup instead of
+  the fresh `saves/foo.svg`. An in-place rename-over of the watched path is the
+  event those viewers reload on.
 - Writes are always atomic: the SVG is written to a temp file in the same
   directory and renamed over the target (on Windows, where rename-over fails,
   the target is removed first).
@@ -84,7 +92,9 @@ timestamp-addressed outputs.
 
 - Good: watch-mode with `--settings.filename=saves/flow_field.svg` gives the
   viewer a stable, always-complete file while every previous run survives as a
-  timestamped backup;
+  timestamped backup; because the stable path is only ever replaced in place
+  (never renamed away), auto-reloading viewers — including move-tracking ones
+  like Loupe — reload `saves/flow_field.svg` on every run;
   `--settings.filename=saves/${drawingname}-${settings.seed}.svg` gives
   seed-addressed outputs where re-running the same seed atomically replaces the
   same artwork.

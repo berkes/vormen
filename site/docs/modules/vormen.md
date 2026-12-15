@@ -19,9 +19,10 @@ We assume `deno run drawing.ts` where `drawing.ts` uses `Vormen`.
   Available placeholders are `drawingname`, `timestamp`, and every setting as
   `settings.<name>`; an unknown placeholder is an error. The value `-` writes
   to stdout: `--settings.filename=-`. If the resolved path already exists, it
-  is first moved to a timestamped backup (`file-2026-01-01-00-00-00.svg`),
-  unless `--settings.backup=false`. Writes are atomic (temp file + rename), so
-  an auto-reloading image viewer never sees a half-written SVG — ideal with
+  is first preserved as a timestamped backup (`file-2026-01-01-00-00-00.svg`)
+  unless `--settings.backup=false`. Writes are atomic (temp file + rename over
+  the target), so an auto-reloading image viewer never sees a half-written SVG
+  and keeps watching the stable path — ideal with
   `deno run -A --watch drawing.ts render --settings.filename=saves/drawing.svg`.
   Additionally, any settings can be overridden with
   `--settings.theSettingName=bar` to render with that setting instead of the

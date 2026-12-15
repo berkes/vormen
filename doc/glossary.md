@@ -5,10 +5,12 @@ library.
 
 Backup
 : In render mode, when the resolved output path already exists, the existing
-  file is moved to a timestamped backup (`name-YYYY-MM-DD-HH-MM-SS.svg`, with
-  a `-2`, `-3`, ... counter on collision) before the new SVG is written.
-  Controlled by the reserved `backup` setting (default true). See Filename
-  template.
+  file is preserved as a timestamped backup (`name-YYYY-MM-DD-HH-MM-SS.svg`,
+  with a `-2`, `-3`, ... counter on collision) — by hard link where supported,
+  otherwise by atomic copy — before the new SVG replaces the target in place
+  (temp file + rename). The target path is never renamed away, so
+  move-tracking image viewers keep watching it. Controlled by the reserved
+  `backup` setting (default true). See Filename template.
 
 Caption
 : Printable metadata rendered as plottable text (pen-stroke paths from a

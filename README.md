@@ -105,9 +105,7 @@ The project uses Deno with `just` as the entry point: `just install`, then
 `just check-all` to run all checks. See the
 [development docs](https://berkes.github.io/vormen/development).
 
-The public API follows the rules in
-[doc/design-philosophy.md](doc/design-philosophy.md): one way to do things,
-builder methods named after the attribute, no-argument boolean toggles.
+The public API follows the [design philosophy](doc/design-philosophy.md).
 
 ## Releases
 

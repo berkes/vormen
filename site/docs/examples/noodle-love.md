@@ -43,7 +43,7 @@ function draw(rawSettings: SettingsData): string {
   const settings = Settings.parse(defaultSettings, rawSettings);
   const drawing = new Drawing()
     .withSize(360, 300)
-    .withBackgroundColor("#ffffff");
+    .withBackground("#ffffff");
   const canvas = drawing.build();
   const grid = new Grid()
     .withSize(drawing.width, drawing.height)
@@ -66,7 +66,7 @@ function draw(rawSettings: SettingsData): string {
         new Point(cx, cy - s * 0.4),
         new Point(cx + s, cy - s * 1.2),
         new Point(cx + s * 2, cy),
-      ]).withClosed(true).build();
+      ]).withClosed().build();
       canvas.path(heart).fill("#c0392b");
       return;
     }

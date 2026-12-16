@@ -206,8 +206,8 @@ export class Drawing {
 
   /**
    * Set the margin around the drawing.
-   * Clips elements outside of the margin with a clip path.
-   * See `withSoftMargin()` for a version that does not clip.
+   * Clips elements outside of the margin with a clip path; use
+   * `withoutMarginClip()` for a margin that does not clip.
    * @param margin Margin value or Margin instance
    */
   withMargin(margin: Margin | number): Drawing {
@@ -223,38 +223,49 @@ export class Drawing {
   }
 
   /**
-   * Set the margin around the drawing.
-   * Contrary to `withMargin()` this does not add a clip path that
-   * hides elements outside of the margin.
-   * @param margin Margin value or Margin instance
+   * Add the margin clip path that hides elements outside of the margin.
+   * This is the default; it undoes a previous `withoutMarginClip()`.
    */
-  withSoftMargin(margin: Margin | number): Drawing {
+  withMarginClip(): Drawing {
     this._warnIfLocked();
     const copy = this._copy();
-    copy._clipMargin = false;
-    if (typeof margin === "number") {
-      copy._margin = Margin.from(margin);
-    } else {
-      copy._margin = margin;
-    }
+    copy._clipMargin = true;
     return copy;
   }
 
   /**
-   * Set the background color.
-   *
-   * The background extends to the edge of the page regardless of margins.
+   * Do not clip elements outside of the margin: the margin only offsets the
+   * drawing area. Undoes the default clip from `withMargin()`.
+   */
+  withoutMarginClip(): Drawing {
+    this._warnIfLocked();
+    const copy = this._copy();
+    copy._clipMargin = false;
+    return copy;
+  }
+
+  /**
+   * Set the background color. The background extends to the edge of the
+   * page regardless of margins. Use `withoutBackground()` to remove it.
    * @param color Background color for the drawing (any CSS color string)
    */
-  withBackgroundColor(color: string): Drawing {
+  withBackground(color: string): Drawing {
     this._warnIfLocked();
     const copy = this._copy();
     copy._backgroundColor = color;
+    copy._background = true;
+    return copy;
+  }
 
-    if (copy._backgroundColor !== "transparent") {
-      copy._background = true;
-    }
-
+  /**
+   * Remove the background. This is the default; it undoes a previous
+   * `withBackground()`.
+   */
+  withoutBackground(): Drawing {
+    this._warnIfLocked();
+    const copy = this._copy();
+    copy._background = false;
+    copy._backgroundColor = "transparent";
     return copy;
   }
 

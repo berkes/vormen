@@ -7,7 +7,7 @@ import {
 } from "@std/assert";
 import { render } from "./render.ts";
 import { Drawing } from "../drawing/drawing.ts";
-import type { SettingsData } from "../settings/settings.ts";
+import { Settings, type SettingsData } from "../settings/settings.ts";
 
 function drawingSvg(): string {
   const drawing = new Drawing().withSize(100, 100);
@@ -130,12 +130,19 @@ Deno.test("render with backup=false overwrites without a backup", async () => {
   }
 });
 
-Deno.test("render with backup='false' (CLI string) overwrites without a backup", async () => {
+Deno.test("render with backup='false' (CLI string) parsed to boolean overwrites without a backup", async () => {
   const dir = await Deno.makeTempDir();
   const draw = (_settings: SettingsData) => drawingSvg();
   try {
     await Deno.writeTextFile(`${dir}/out.svg`, "OLD CONTENT");
-    await render(draw, { filename: `${dir}/out.svg`, backup: "false" });
+    // Vormen() parses CLI strings to their canonical types with
+    // Settings.parse() before calling render(), so render() only ever
+    // sees a real boolean here.
+    const settings = Settings.parse(
+      { filename: "", backup: true },
+      { filename: `${dir}/out.svg`, backup: "false" },
+    ).asRecord();
+    await render(draw, settings);
     assertStringIncludes(await Deno.readTextFile(`${dir}/out.svg`), "<svg");
     assertEquals(await readDir(dir), ["out.svg"]);
   } finally {

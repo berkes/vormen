@@ -56,7 +56,7 @@ function draw(): string {
   const metadata = new MetadataBuilder()
     .title("Demo").author("Vormen").build();
   const drawing = new Drawing().withSize(120, 120)
-    .withBackgroundColor("#fff").withMetadata(metadata);
+    .withBackground("#fff").withMetadata(metadata);
   drawing.build().rect(50, 50).fill("#5b4b8a").move(35, 35);
   return drawing.svg();
 }

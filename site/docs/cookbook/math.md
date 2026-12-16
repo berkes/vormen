@@ -36,7 +36,7 @@ function draw(rawSettings: SettingsData): string {
   const settings = Settings.parse(defaultSettings, rawSettings);
   const drawing = new Drawing()
     .withSize(320, 240)
-    .withBackgroundColor("#ffffff");
+    .withBackground("#ffffff");
   const canvas = drawing.build();
   const rand = new Random(settings.seed);
   const noise = new Noise(settings.seed);

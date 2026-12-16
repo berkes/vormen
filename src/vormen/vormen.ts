@@ -86,7 +86,12 @@ export function Vormen<TSchema extends SettingsSchema>(
     )
     .action(async (opts) => {
       const overrides = extractSettings(opts);
-      await render(draw, { ...defaults, ...overrides });
+      // Parse the merged settings against the defaults schema so CLI string
+      // values become their canonical types (e.g. backup "false" -> false)
+      // before they reach render() and the draw function.
+      const settings = Settings.parse(defaults, { ...defaults, ...overrides })
+        .asRecord();
+      await render(draw, settings);
     });
   const extractSettings = (opts: object): SettingsData => {
     const prefixes = ["s.", "setting.", "settings."];

@@ -35,7 +35,7 @@ async function draw(rawSettings: SettingsData): Promise<string> {
   const scheme = new Scheme(palette, { bg: "Ink", main: 1, accent: 2 });
   const drawing = new Drawing()
     .withSize(100, 100)
-    .withBackgroundColor(scheme.get("bg"));
+    .withBackground(scheme.get("bg"));
   const canvas = drawing.build();
   canvas.rect(50, 50).fill(scheme.get("main")).move(10, 10);
   return drawing.svg();
@@ -59,7 +59,7 @@ function draw(): string {
     { color: "#FFD68C", name: "Gold" },
   ]);
   const scheme = new Scheme(palette, { bg: "Dusk", main: "Ember", accent: "Gold" });
-  const drawing = new Drawing().withSize(120, 120).withBackgroundColor(scheme.get("bg"));
+  const drawing = new Drawing().withSize(120, 120).withBackground(scheme.get("bg"));
   const canvas = drawing.build();
   canvas.rect(60, 60).fill(scheme.get("main")).move(20, 30);
   canvas.circle(15).fill(scheme.get("accent")).cx(95).cy(95);

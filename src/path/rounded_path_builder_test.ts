@@ -29,17 +29,31 @@ Deno.test("withRoundingConstrained returns a distinct builder and leaves the ori
   // Points less than radius * 2 apart, so constraining shrinks the radius.
   const builder = new RoundedPathBuilder([p(0, 0), p(1, 0), p(2, 0)])
     .withRounding(5);
-  const result = builder.withRoundingConstrained(true);
+  const result = builder.withRoundingConstrained();
 
   assertNotStrictEquals(result, builder);
   assert(result.build() !== builder.build());
+});
+
+Deno.test("withRoundingUnconstrained undoes a previous withRoundingConstrained", () => {
+  const builder = new RoundedPathBuilder([p(0, 0), p(1, 0), p(2, 0)])
+    .withRounding(5)
+    .withRoundingConstrained();
+  const result = builder.withRoundingUnconstrained();
+
+  assertNotStrictEquals(result, builder);
+  assertEquals(
+    result.build(),
+    new RoundedPathBuilder([p(0, 0), p(1, 0), p(2, 0)])
+      .withRounding(5).build(),
+  );
 });
 
 Deno.test("copies keep the rounding when chained through base-class methods", () => {
   const builder = new RoundedPathBuilder([p(0, 0), p(10, 0), p(10, 10)])
     .withRounding(4);
 
-  const closed = builder.withClosed(true);
+  const closed = builder.withClosed();
   assertNotStrictEquals(closed, builder);
   assert(closed instanceof RoundedPathBuilder);
   assertEquals(builder.build().includes("Z"), false);
@@ -74,8 +88,8 @@ Deno.test("withSorted returns a distinct RoundedPathBuilder with Hilbert-sorted 
 Deno.test("chain multiple builder methods", () => {
   const builder = new RoundedPathBuilder([p(0, 0), p(10, 10)])
     .withRounding(5)
-    .withRoundingConstrained(true)
-    .withClosed(true)
+    .withRoundingConstrained()
+    .withClosed()
     .push(p(20, 0));
 
   assertEquals(builder.points, [p(0, 0), p(10, 10), p(20, 0)]);
@@ -110,7 +124,7 @@ Deno.test("build() with rounding and closed path", async (t) => {
     p(0, 10),
   ])
     .withRounding(2)
-    .withClosed(true);
+    .withClosed();
   const result = builder.build();
 
   await t.assertSnapshot(result);
@@ -119,7 +133,7 @@ Deno.test("build() with rounding and closed path", async (t) => {
 Deno.test("build() with constrained rounding reduces radius", async (t) => {
   const builder = new RoundedPathBuilder([p(0, 0), p(1, 0), p(10, 0)])
     .withRounding(5)
-    .withRoundingConstrained(true);
+    .withRoundingConstrained();
   const result = builder.build();
 
   await t.assertSnapshot(result);
@@ -128,7 +142,7 @@ Deno.test("build() with constrained rounding reduces radius", async (t) => {
 Deno.test("build() with constrained rounding on very close points", async (t) => {
   const builder = new RoundedPathBuilder([p(0, 0), p(0.1, 0), p(0.2, 0)])
     .withRounding(10)
-    .withRoundingConstrained(true);
+    .withRoundingConstrained();
   const result = builder.build();
 
   await t.assertSnapshot(result);
@@ -161,7 +175,7 @@ Deno.test("buildSegments() returns M/L/Q segments; array() appends Z when closed
     p(0, 10),
   ])
     .withRounding(2)
-    .withClosed(true);
+    .withClosed();
 
   assertEquals(builder.segments(), [
     ["M", 0, 2],

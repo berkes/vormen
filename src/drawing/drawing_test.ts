@@ -45,7 +45,7 @@ Deno.test("builder chains from the constructor", () => {
   const drawing = new Drawing(svgElement())
     .withStandardSize(StandardSize.A4)
     .withMargin(20)
-    .withBackgroundColor("#eee");
+    .withBackground("#eee");
 
   assertAlmostEquals(drawing.width, 753.70, 0.01); // 793.70 - 2 * 20
   assertAlmostEquals(drawing.height, 1082.52, 0.01); // 1122.52 - 2 * 20
@@ -120,7 +120,7 @@ Deno.test("with-methods return a distinct Drawing and leave the original unchang
   const withDefs = sized.withDefs([new Circle().radius(10).id("dot")]);
   assertNotStrictEquals(withDefs, sized);
 
-  const colored = sized.withBackgroundColor("#eee");
+  const colored = sized.withBackground("#eee");
   assertNotStrictEquals(colored, sized);
 });
 
@@ -128,7 +128,7 @@ Deno.test("builder methods do not warn before build()", () => {
   const drawing = new Drawing(svgElement());
 
   const warnings = captureWarnings(() => {
-    drawing.withSize(300, 400).withMargin(20).withBackgroundColor("#eee");
+    drawing.withSize(300, 400).withMargin(20).withBackground("#eee");
   });
 
   assertEquals(warnings, []);
@@ -142,7 +142,7 @@ Deno.test("builder methods warn once each after build()", () => {
     drawing.withSize(100, 100);
     drawing.withStandardSize(StandardSize.A5);
     drawing.withMargin(20);
-    drawing.withBackgroundColor("#eee");
+    drawing.withBackground("#eee");
     drawing.withDefs([]);
     drawing.withMetadata(new MetadataBuilder().build());
     drawing.withCaption(new CaptionBuilder().build());
@@ -159,13 +159,13 @@ Deno.test("build() locks the drawing it was called on, not its copies", () => {
   drawing.build();
 
   const warnings = captureWarnings(() => {
-    branch.withBackgroundColor("#eee");
+    branch.withBackground("#eee");
   });
   assertEquals(warnings, []);
 
   const branchedAfterBuild = drawing.withMargin(40);
   const moreWarnings = captureWarnings(() => {
-    branchedAfterBuild.withBackgroundColor("#eee");
+    branchedAfterBuild.withBackground("#eee");
   });
   assertEquals(moreWarnings, []);
 });
@@ -268,21 +268,34 @@ Deno.test("withMargin() does not clip items when margin is zero", () => {
   assertEquals(mask, null);
 });
 
-Deno.test("withSoftMargin() does not clip items outside of the margin", () => {
+Deno.test("withoutMarginClip() does not clip items outside of the margin", () => {
   const group = new Drawing(svgElement())
     .withSize(300, 400)
-    .withSoftMargin(20)
+    .withMargin(20)
+    .withoutMarginClip()
     .build();
 
   const mask = group.root().findOne("#margin_clip");
   assertEquals(mask, null);
 });
 
+Deno.test("withMarginClip() undoes a previous withoutMarginClip()", () => {
+  const group = new Drawing(svgElement())
+    .withSize(300, 400)
+    .withMargin(20)
+    .withoutMarginClip()
+    .withMarginClip()
+    .build();
+
+  const mask = group.root().findOne("#margin_clip");
+  assertExists(mask);
+});
+
 Deno.test("withBackground() adds a background covering the whole page", () => {
   const group = new Drawing(svgElement())
     .withSize(300, 400)
     .withMargin(20)
-    .withBackgroundColor("#eee")
+    .withBackground("#eee")
     .build();
 
   const background = group.root().findOne("#background")?.svg() ?? "";
@@ -297,18 +310,19 @@ Deno.test("build() adds no background by default", () => {
   assertEquals(group.root().findOne("#background"), null);
 });
 
-Deno.test("withBackgroundColor('transparent') does not add a background", () => {
+Deno.test("withoutBackground() undoes a previous withBackground()", () => {
   const group = new Drawing(svgElement())
     .withSize(300, 400)
-    .withBackgroundColor("transparent")
+    .withBackground("#eee")
+    .withoutBackground()
     .build();
 
   assertEquals(group.root().findOne("#background"), null);
 });
 
-Deno.test("withBackgroundColor() keeps the background when chaining other builders", () => {
+Deno.test("withBackground() keeps the background when chaining other builders", () => {
   const group = new Drawing(svgElement())
-    .withBackgroundColor("#eee")
+    .withBackground("#eee")
     .withSize(300, 400)
     .withMargin(20)
     .build();
@@ -318,10 +332,10 @@ Deno.test("withBackgroundColor() keeps the background when chaining other builde
   assertStringIncludes(background.svg(), 'fill="#eeeeee"');
 });
 
-Deno.test("withBackgroundColor() draws the background behind the margin group", () => {
+Deno.test("withBackground() draws the background behind the margin group", () => {
   const drawing = new Drawing(svgElement())
     .withSize(300, 400)
-    .withBackgroundColor("#eee");
+    .withBackground("#eee");
   drawing.build();
 
   const svg = drawing.svg();

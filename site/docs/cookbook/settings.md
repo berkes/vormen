@@ -30,7 +30,7 @@ function draw(rawSettings: SettingsData): string {
   const settings = Settings.parse(defaultSettings, rawSettings);
   const drawing = new Drawing()
     .withSize(300, 200)
-    .withBackgroundColor("#ffffff");
+    .withBackground("#ffffff");
   const canvas = drawing.build();
   canvas.rect(settings.size, settings.size)
     .fill("none")
@@ -69,7 +69,7 @@ function draw(rawSettings: SettingsData): string {
   const settings = Settings.parse(defaultSettings, rawSettings);
   const drawing = new Drawing()
     .withSize(300, 200)
-    .withBackgroundColor("#ffffff");
+    .withBackground("#ffffff");
   const canvas = drawing.build();
   canvas.rect(settings.size, settings.size)
     .fill("none")

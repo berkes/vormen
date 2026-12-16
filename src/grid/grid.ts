@@ -125,6 +125,7 @@ export class Cell {
 export class Grid {
   private _width: number;
   private _height: number;
+  private _configuredHeight: number;
   private _paddingTop: number;
   private _paddingRight: number;
   private _paddingBottom: number;
@@ -139,6 +140,7 @@ export class Grid {
   constructor() {
     this._width = 0;
     this._height = 0;
+    this._configuredHeight = 0;
     this._paddingTop = 0;
     this._paddingRight = 0;
     this._paddingBottom = 0;
@@ -157,6 +159,7 @@ export class Grid {
     const copy = new Grid();
     copy._width = this._width;
     copy._height = this._height;
+    copy._configuredHeight = this._configuredHeight;
     copy._paddingTop = this._paddingTop;
     copy._paddingRight = this._paddingRight;
     copy._paddingBottom = this._paddingBottom;
@@ -175,6 +178,7 @@ export class Grid {
     const copy = this._copy();
     copy._width = width;
     copy._height = height;
+    copy._configuredHeight = height;
     return copy;
   }
 
@@ -252,7 +256,8 @@ export class Grid {
   }
 
   /**
-   * Adjust height to make cells square
+   * Adjust height to make cells square. Use `withRectangularCells()` to go
+   * back to the height set with `withSize()`.
    */
   withSquareCells(): Grid {
     const copy = this._copy();
@@ -263,6 +268,16 @@ export class Grid {
       const vPadding = this._paddingTop;
       copy._height = this._nRows * cellWidth + (this._nRows + 1) * vPadding;
     }
+    return copy;
+  }
+
+  /**
+   * Keep the height set with `withSize()` and let cells be rectangular. This
+   * is the default; it undoes a previous `withSquareCells()`.
+   */
+  withRectangularCells(): Grid {
+    const copy = this._copy();
+    copy._height = this._configuredHeight;
     return copy;
   }
 

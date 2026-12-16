@@ -12,13 +12,13 @@ import type { SettingValue } from "../settings/settings.ts";
 import { backupPath, resolveFilename, timestampString } from "./filename.ts";
 
 /**
- * Whether backups are enabled. Defaults to true; only an explicit false
- * (boolean or the CLI string "false") disables it.
+ * Whether backups are enabled. Defaults to true; only an explicit boolean
+ * false disables it. Callers pass canonically typed settings (see
+ * `Settings.parse()`), so the value is a real boolean here, never a raw
+ * string like "false".
  */
 function backupEnabled(value: SettingValue | undefined): boolean {
-  if (value === undefined) return true;
-  if (typeof value === "boolean") return value;
-  return String(value).toLowerCase() !== "false";
+  return value !== false;
 }
 
 async function exists(path: string): Promise<boolean> {

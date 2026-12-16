@@ -17,7 +17,7 @@ async function draw(rawSettings: SettingsData): Promise<string> {
   const scheme = new Scheme(palette, { bg: "Ink", main: 1, accent: 2 });
   const drawing = new Drawing()
     .withSize(100, 100)
-    .withBackgroundColor(scheme.get("bg"));
+    .withBackground(scheme.get("bg"));
   const canvas = drawing.build();
   canvas.rect(50, 50).id("main").fill(scheme.get("main")).move(10, 10);
   canvas.rect(20, 20).id("accent").fill(scheme.get("accent")).move(60, 60);

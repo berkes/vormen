@@ -44,7 +44,7 @@ import { Drawing, Settings, type SettingsData, Vormen } from "@berkes/vormen";
 
 function draw(rawSettings: SettingsData): string {
   const settings = Settings.parse({ strokeWidth: 2 }, rawSettings);
-  const drawing = new Drawing().withSize(120, 120).withBackgroundColor("#fff");
+  const drawing = new Drawing().withSize(120, 120).withBackground("#fff");
   drawing.build().rect(60, 60).fill("none")
     .stroke({ color: "#c0392b", width: settings.strokeWidth }).move(30, 30);
   return drawing.svg();

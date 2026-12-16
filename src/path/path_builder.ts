@@ -66,9 +66,23 @@ export class PathBuilder {
     return copy;
   }
 
-  withClosed(closed: boolean): this {
+  /**
+   * Close the path with a `Z` segment on build(). The default is an open
+   * path; use `withOpen()` to go back to open after `withClosed()`.
+   */
+  withClosed(): this {
     const copy = this._copy();
-    copy._closed = closed;
+    copy._closed = true;
+    return copy;
+  }
+
+  /**
+   * Keep the path open (no `Z` segment). This is the default; it undoes a
+   * previous `withClosed()`.
+   */
+  withOpen(): this {
+    const copy = this._copy();
+    copy._closed = false;
     return copy;
   }
 

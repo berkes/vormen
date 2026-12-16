@@ -77,7 +77,7 @@ function draw(rawSettings: SettingsData): string {
   const drawing = new Drawing()
     .withStandardSize(StandardSize.A4)
     .withMargin(20)
-    .withBackgroundColor("#ffffff");
+    .withBackground("#ffffff");
   const canvas = drawing.build();
   const square = 120;
   const gap = 30;

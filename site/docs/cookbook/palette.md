@@ -57,7 +57,7 @@ function draw(rawSettings: SettingsData): string {
   });
   const drawing = new Drawing()
     .withSize(300, 200)
-    .withBackgroundColor(scheme.get("bg"));
+    .withBackground(scheme.get("bg"));
   const canvas = drawing.build();
   canvas.rect(90, 120).fill(scheme.get("main")).move(30, 40);
   canvas.circle(40).fill(scheme.get("accent")).cx(210).cy(100);

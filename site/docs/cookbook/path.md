@@ -28,7 +28,7 @@ import {
 function draw(): string {
   const drawing = new Drawing()
     .withSize(360, 240)
-    .withBackgroundColor("#ffffff");
+    .withBackground("#ffffff");
   const canvas = drawing.build();
 
   const base = [
@@ -40,7 +40,7 @@ function draw(): string {
   const left = base;
   const right = base.map((p) => new Point(p.x + 190, p.y));
 
-  const angular = new PathBuilder(left).withClosed(true).build();
+  const angular = new PathBuilder(left).withClosed().build();
   const rounded = new RoundedPathBuilder(right).withRounding(18).withClosed(
     true,
   )

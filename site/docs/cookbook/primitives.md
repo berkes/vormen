@@ -23,7 +23,7 @@ import { Drawing, Point, Vormen } from "@berkes/vormen";
 function draw(): string {
   const drawing = new Drawing()
     .withSize(320, 240)
-    .withBackgroundColor("#ffffff");
+    .withBackground("#ffffff");
   const canvas = drawing.build();
 
   const a = new Point(40, 200);

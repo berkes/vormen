@@ -46,7 +46,7 @@ function draw(rawSettings: SettingsData): string {
   const drawing = new Drawing()
     .withStandardSize(StandardSize.A4)
     .withMargin(20)
-    .withBackgroundColor("#eee");
+    .withBackground("#eee");
   const canvas = drawing.build();
   const grid = new Grid()
     .withSize(drawing.width, drawing.height)
@@ -105,7 +105,7 @@ function draw(rawSettings: SettingsData): string {
   const drawing = new Drawing()
     .withStandardSize(StandardSize.A4)
     .withMargin(20)
-    .withBackgroundColor("#eee");
+    .withBackground("#eee");
   const canvas = drawing.build();
   const grid = new Grid()
     .withSize(drawing.width, drawing.height)

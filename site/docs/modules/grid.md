@@ -22,7 +22,7 @@ Dedicated example: [Grid cookbook page](/cookbook/grid)
 import { Drawing, Grid, Vormen } from "@berkes/vormen";
 
 function draw(): string {
-  const drawing = new Drawing().withSize(120, 120).withBackgroundColor("#fff");
+  const drawing = new Drawing().withSize(120, 120).withBackground("#fff");
   const canvas = drawing.build();
   new Grid().withSize(120, 120).withCols(3).withRows(3).withPadding(4)
     .cells()

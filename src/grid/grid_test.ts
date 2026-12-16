@@ -95,6 +95,16 @@ Deno.test("withSquareCells", () => {
   assertEquals(grid.cellHeight, 30);
 });
 
+Deno.test("withRectangularCells undoes a previous withSquareCells", () => {
+  const grid = new Grid().withSize(300, 400).withCols(10).withRows(10)
+    .withSquareCells()
+    .withRectangularCells();
+
+  assertEquals(grid.height, 400);
+  assertEquals(grid.cellWidth, 30);
+  assertEquals(grid.cellHeight, 40);
+});
+
 Deno.test("cells()", () => {
   const grid = new Grid().withSize(300, 400).withCols(10).withRows(10);
   const cells = grid.cells();

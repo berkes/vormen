@@ -9,11 +9,11 @@ Contains the PathBuilder, RoundedPathBuilder and HobbyPathBuilder classes.
 
 - **PathBuilder**: Builds an angular path (straight line segments) from a list
   of points. Uses the builder pattern: `new PathBuilder(points)`, optionally
-  `.withClosed(true)` to close the path, then `.build()` returns the path data
+  `.withClosed()` to close the path, then `.build()` returns the path data
   string.
 - **RoundedPathBuilder**: Extends PathBuilder to draw every corner as a
   quadratic bezier curve. Set the corner radius with `.withRounding(radius)` and
-  optionally `.withRoundingConstrained(true)` to shrink the radius so corners
+  optionally `.withRoundingConstrained()` to shrink the radius so corners
   never overlap on close-together points.
 - **HobbyPathBuilder**: Extends PathBuilder to draw a smooth curve through the
   points using John Hobby's algorithm (via the
@@ -39,13 +39,13 @@ Dedicated example: [Path cookbook page](/cookbook/path)
 import { Drawing, PathBuilder, Point, RoundedPathBuilder, Vormen } from "@berkes/vormen";
 
 function draw(): string {
-  const drawing = new Drawing().withSize(240, 120).withBackgroundColor("#fff");
+  const drawing = new Drawing().withSize(240, 120).withBackground("#fff");
   const canvas = drawing.build();
   const pts = [new Point(15, 90), new Point(45, 30), new Point(75, 80), new Point(105, 25)];
-  canvas.path(new PathBuilder(pts).withClosed(true).build())
+  canvas.path(new PathBuilder(pts).withClosed().build())
     .fill("none").stroke({ color: "#333", width: 2 });
   const shifted = pts.map((p) => new Point(p.x + 120, p.y));
-  canvas.path(new RoundedPathBuilder(shifted).withRounding(10).withClosed(true).build())
+  canvas.path(new RoundedPathBuilder(shifted).withRounding(10).withClosed().build())
     .fill("rgba(91,75,138,0.15)").stroke({ color: "#5b4b8a", width: 2 });
   return drawing.svg();
 }

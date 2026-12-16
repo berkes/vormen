@@ -56,7 +56,7 @@ function draw(): string {
   const drawing = new Drawing()
     .withStandardSize(StandardSize.A5)
     .withMargin(15)
-    .withBackgroundColor("#f5f0e6");
+    .withBackground("#f5f0e6");
   drawing.build().circle(40).fill("#c0392b").cx(100).cy(100);
   return drawing.svg();
 }

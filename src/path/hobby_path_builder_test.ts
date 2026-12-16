@@ -40,7 +40,7 @@ Deno.test("buildSegments() emits an M segment followed by one C segment per bezi
 
 Deno.test("buildSegments() never includes Z; array() appends it when closed", () => {
   const open = new ExposedHobbyPathBuilder([p(0, 0), p(10, 0), p(10, 10)]);
-  const closed = open.withClosed(true);
+  const closed = open.withClosed();
 
   assertEquals(open.segments().at(-1)![0], "C");
   assertEquals(open.array().at(-1)![0], "C");
@@ -49,7 +49,7 @@ Deno.test("buildSegments() never includes Z; array() appends it when closed", ()
 
 Deno.test("array() contains only M, C and Z commands", () => {
   const builder = new HobbyPathBuilder([p(0, 0), p(10, 0), p(10, 10)])
-    .withClosed(true);
+    .withClosed();
 
   for (const [command] of builder.array()) {
     assert(["M", "C", "Z"].includes(command), `unexpected command ${command}`);
@@ -65,7 +65,7 @@ Deno.test("points getter returns the original points, not the bezier points", ()
 
 Deno.test("closed path is cyclic: the last C segment ends at the start point", () => {
   const builder = new HobbyPathBuilder([p(0, 0), p(10, 0), p(10, 10)])
-    .withClosed(true);
+    .withClosed();
   const segments = builder.array();
 
   const lastCurve = segments.filter(([command]) => command === "C").at(-1)!;
@@ -75,7 +75,7 @@ Deno.test("closed path is cyclic: the last C segment ends at the start point", (
 
 Deno.test("withClosed returns a distinct builder and leaves the original unchanged", () => {
   const builder = new HobbyPathBuilder([p(0, 0), p(10, 0), p(10, 10)]);
-  const closed = builder.withClosed(true);
+  const closed = builder.withClosed();
 
   assertNotStrictEquals(closed, builder);
   assert(closed instanceof HobbyPathBuilder);
@@ -115,7 +115,7 @@ Deno.test("push returns a distinct builder and keeps the HobbyPathBuilder type",
 
 Deno.test("chain multiple builder methods", () => {
   const builder = new HobbyPathBuilder([p(0, 0), p(10, 0)])
-    .withClosed(true)
+    .withClosed()
     .push(p(20, 10));
 
   assertEquals(builder.points, [p(0, 0), p(10, 0), p(20, 10)]);
@@ -150,7 +150,7 @@ Deno.test("build() on a curve", async (t) => {
 
 Deno.test("build() with closed path", async (t) => {
   const builder = new HobbyPathBuilder([p(0, 0), p(10, 0), p(10, 10), p(0, 10)])
-    .withClosed(true);
+    .withClosed();
 
   await t.assertSnapshot(builder.build());
 });

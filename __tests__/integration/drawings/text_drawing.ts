@@ -17,7 +17,7 @@ const defaults = {
 const draw = (_rawSettings: SettingsData) => {
   const drawing = new Drawing()
     .withSize(200, 100)
-    .withBackgroundColor("#fff");
+    .withBackground("#fff");
   const canvas = drawing.build();
 
   canvas.rect(50, 50).fill("none").stroke({ color: "#000", width: 1 })

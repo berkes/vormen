@@ -24,7 +24,7 @@ import { Drawing, Vormen } from "@berkes/vormen";
 function draw(): string {
   const drawing = new Drawing()
     .withSize(200, 200)
-    .withBackgroundColor("#ffffff");
+    .withBackground("#ffffff");
   const canvas = drawing.build();
   canvas.rect(120, 120).fill("#5b4b8a").move(40, 40);
   return drawing.svg();

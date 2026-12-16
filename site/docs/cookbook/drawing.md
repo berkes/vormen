@@ -23,7 +23,7 @@ function draw(): string {
   const drawing = new Drawing()
     .withStandardSize(StandardSize.A5)
     .withMargin(15)
-    .withBackgroundColor("#f5f0e6");
+    .withBackground("#f5f0e6");
   const canvas = drawing.build();
   canvas.circle(60).fill("none").stroke({ color: "#333", width: 2 }).cx(75).cy(
     90,

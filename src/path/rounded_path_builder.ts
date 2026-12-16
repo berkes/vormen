@@ -29,9 +29,24 @@ export class RoundedPathBuilder extends PathBuilder {
     return copy;
   }
 
-  withRoundingConstrained(constrained: boolean): this {
+  /**
+   * Constrain the rounding radius to half the distance to the neighbouring
+   * points, so corners never overlap. The default is unconstrained; use
+   * `withRoundingUnconstrained()` to go back.
+   */
+  withRoundingConstrained(): this {
     const copy = this._copy();
-    copy._constrained = constrained;
+    copy._constrained = true;
+    return copy;
+  }
+
+  /**
+   * Do not constrain the rounding radius. This is the default; it undoes a
+   * previous `withRoundingConstrained()`.
+   */
+  withRoundingUnconstrained(): this {
+    const copy = this._copy();
+    copy._constrained = false;
     return copy;
   }
 

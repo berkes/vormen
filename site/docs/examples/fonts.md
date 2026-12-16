@@ -56,7 +56,7 @@ function draw(rawSettings: SettingsData): string {
   const drawing = new Drawing()
     .withStandardSize(StandardSize.A4)
     .withMargin(20)
-    .withBackgroundColor("#ffffff");
+    .withBackground("#ffffff");
   const canvas = drawing.build();
 
   const sample = "Vormen 0123";

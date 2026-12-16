@@ -49,11 +49,20 @@ Deno.test("PathBuilder constructor with single point", () => {
 
 Deno.test("withClosed returns a distinct builder and leaves the original unchanged", () => {
   const builder = new PathBuilder([p(0, 0), p(10, 10)]);
-  const result = builder.withClosed(true);
+  const result = builder.withClosed();
 
   assertNotStrictEquals(result, builder);
   assertEquals(builder.build(), "M0 0L0 0L10 10");
   assertEquals(result.build(), "M0 0L0 0L10 10Z");
+});
+
+Deno.test("withOpen undoes a previous withClosed", () => {
+  const builder = new PathBuilder([p(0, 0), p(10, 10)]).withClosed();
+  const result = builder.withOpen();
+
+  assertNotStrictEquals(result, builder);
+  assertEquals(builder.build(), "M0 0L0 0L10 10Z");
+  assertEquals(result.build(), "M0 0L0 0L10 10");
 });
 
 Deno.test("withSorted returns a distinct builder with points in Hilbert curve order and leaves the original unchanged", () => {
@@ -79,7 +88,7 @@ Deno.test("withSorted chains with other builder methods", () => {
   // On the 2x2 lattice the Hilbert order is (0,0), (0,1), (1,1), (1,0)
   const builder = new PathBuilder([p(0, 0), p(1, 0), p(1, 1)])
     .withSorted()
-    .withClosed(true);
+    .withClosed();
 
   assertEquals(builder.points, [p(0, 0), p(1, 1), p(1, 0)]);
   assertEquals(builder.build(), "M0 0L0 0L1 1L1 0Z");
@@ -230,9 +239,7 @@ Deno.test("build() with two points", async (t) => {
 });
 
 Deno.test("build() with closed path", async (t) => {
-  const builder = new PathBuilder([p(0, 0), p(10, 0), p(10, 10)]).withClosed(
-    true,
-  );
+  const builder = new PathBuilder([p(0, 0), p(10, 0), p(10, 10)]).withClosed();
   const result = builder.build();
 
   await t.assertSnapshot(result);
@@ -295,7 +302,7 @@ Deno.test("buildSegments() with a single point returns M and L for that point", 
 
 Deno.test("buildSegments() never includes the closing Z; array() appends it when closed", () => {
   const open = new ExposedPathBuilder([p(0, 0), p(10, 10)]);
-  const closed = open.withClosed(true);
+  const closed = open.withClosed();
 
   assertEquals(closed.segments().at(-1), ["L", 10, 10]);
   assertEquals(open.array().at(-1), ["L", 10, 10]);
@@ -311,9 +318,7 @@ Deno.test("buildSegments() throws on empty points", () => {
 });
 
 Deno.test("array() returns all segments, including Z for a closed path", () => {
-  const builder = new PathBuilder([p(0, 0), p(10, 0), p(10, 10)]).withClosed(
-    true,
-  );
+  const builder = new PathBuilder([p(0, 0), p(10, 0), p(10, 10)]).withClosed();
 
   assertEquals(builder.array(), [
     ["M", 0, 0],
@@ -336,7 +341,7 @@ function acceptsIntersectionPath(_p: Path): void {}
 
 Deno.test("PathArray is assignable to svg.js PathArrayAlias and path-intersection Path", () => {
   const segments: PathArray = new PathBuilder([p(0, 0), p(10, 10)])
-    .withClosed(true)
+    .withClosed()
     .array();
 
   // svg.js, multi-dimensional variant:

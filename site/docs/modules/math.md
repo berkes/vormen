@@ -29,7 +29,7 @@ import { constrain, Drawing, Noise, Settings, type SettingsData, Vormen } from "
 
 function draw(rawSettings: SettingsData): string {
   const settings = Settings.parse({ seed: "demo", dots: 12 }, rawSettings);
-  const drawing = new Drawing().withSize(120, 120).withBackgroundColor("#fff");
+  const drawing = new Drawing().withSize(120, 120).withBackground("#fff");
   const canvas = drawing.build();
   const noise = new Noise(settings.seed);
   for (let i = 0; i < settings.dots; i++) {

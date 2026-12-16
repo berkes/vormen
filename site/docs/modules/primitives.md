@@ -38,7 +38,7 @@ Dedicated example: [Primitives cookbook page](/cookbook/primitives)
 import { Drawing, Point, Vormen } from "@berkes/vormen";
 
 function draw(): string {
-  const drawing = new Drawing().withSize(120, 120).withBackgroundColor("#fff");
+  const drawing = new Drawing().withSize(120, 120).withBackground("#fff");
   const canvas = drawing.build();
   const a = new Point(20, 100);
   const b = new Point(100, 20);

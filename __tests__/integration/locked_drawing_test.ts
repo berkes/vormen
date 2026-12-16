@@ -51,7 +51,7 @@ Deno.test("The Drawing returned by a builder method after build() is unlocked", 
   assertEquals(warnings.length, 1);
 
   warnings = captureWarnings(() => {
-    branched?.withBackgroundColor("#eee");
+    branched?.withBackground("#eee");
   });
   assertEquals(warnings, []);
 

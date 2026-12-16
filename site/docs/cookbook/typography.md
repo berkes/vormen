@@ -35,7 +35,7 @@ function draw(rawSettings: SettingsData): string {
   const settings = Settings.parse(defaultSettings, rawSettings);
   const drawing = new Drawing()
     .withSize(360, 160)
-    .withBackgroundColor("#ffffff");
+    .withBackground("#ffffff");
   const canvas = drawing.build();
   new TextBuilder()
     .content(settings.text)

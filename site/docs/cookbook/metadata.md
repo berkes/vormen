@@ -41,7 +41,7 @@ function draw(rawSettings: SettingsData): string {
     .build();
   const drawing = new Drawing()
     .withSize(300, 200)
-    .withBackgroundColor("#ffffff")
+    .withBackground("#ffffff")
     .withMetadata(metadata);
   const canvas = drawing.build();
   canvas.rect(100, 100).fill("#5b4b8a").move(100, 50);

@@ -40,7 +40,7 @@ Deno.test("Drawing renders paths from PathBuilder and RoundedPathBuilder", async
   const canvas = drawing.build();
 
   // Top-left: angular closed square
-  const linear = new PathBuilder(square(5, 5)).withClosed(true);
+  const linear = new PathBuilder(square(5, 5)).withClosed();
   canvas.path(linear.build()).id("linear-closed").fill("none").stroke({
     color: "black",
     width: 1,
@@ -48,18 +48,18 @@ Deno.test("Drawing renders paths from PathBuilder and RoundedPathBuilder", async
 
   // Top-right: rounded closed square
   const rounded = new RoundedPathBuilder(square(55, 5)).withRounding(8)
-    .withClosed(true);
+    .withClosed();
   canvas.path(rounded.build()).id("rounded-closed").fill("none").stroke({
     color: "black",
     width: 1,
   });
 
   // Bottom-left: rounded square converted from a linear builder's points
-  const linearToConvert = new PathBuilder(square(5, 55)).withClosed(true);
+  const linearToConvert = new PathBuilder(square(5, 55)).withClosed();
   const converted = new RoundedPathBuilder(linearToConvert.points).withRounding(
     4,
   )
-    .withClosed(true);
+    .withClosed();
   canvas.path(converted.build()).id("converted-rounded-closed").fill("none")
     .stroke({
       color: "black",
@@ -84,7 +84,7 @@ Deno.test("Drawing renders paths from PathBuilder and RoundedPathBuilder", async
     });
 
   const constrained = new RoundedPathBuilder(zigzag(155)).withRounding(20)
-    .withRoundingConstrained(true);
+    .withRoundingConstrained();
   canvas.path(constrained.build()).id("rounded-constrained").fill("none")
     .stroke({
       color: "black",
@@ -131,7 +131,7 @@ Deno.test("Drawing renders Hilbert-sorted paths from all PathBuilder variants", 
   // Rounded closed path through the same sorted points
   const rounded = new RoundedPathBuilder(scrambled).withSorted()
     .withRounding(3)
-    .withClosed(true);
+    .withClosed();
   canvas.path(rounded.build()).id("rounded-sorted").fill("none").stroke({
     color: "black",
     width: 1,
@@ -160,7 +160,7 @@ Deno.test("Drawing renders a path from HobbyPathBuilder", async (t) => {
 
   // A hobby curve through a zigzag, closed so the curve wraps smoothly
   // back to its start.
-  const hobby = new HobbyPathBuilder(zigzag(40)).withClosed(true);
+  const hobby = new HobbyPathBuilder(zigzag(40)).withClosed();
   canvas.path(hobby.build()).id("hobby-closed").fill("none").stroke({
     color: "black",
     width: 1,

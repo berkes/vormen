@@ -38,6 +38,8 @@ other tools, as those will break the project severely.
 
 ## Project guidelines
 
+- The public API follows the design philosophy in
+  [doc/design-philosophy.md](doc/design-philosophy.md).
 - We always write tests first. Each feature has at least an integration test.
   Each module has its own unit tests.
 - We always run `just check-all` to check all linting, formatting and tests.

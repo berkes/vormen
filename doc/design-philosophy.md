@@ -31,7 +31,17 @@ the old form is removed, not deprecated.
 ## Known violations (tracked as issues)
 
 These are the places where the current code breaks the rules above. Each is
-tracked in a GitHub issue; fix them there, not ad hoc.
+tracked in a GitHub issue; fix them there, not ad hoc:
+
+- [#82](https://github.com/berkes/vormen/issues/82) — boolean flag styles
+  (rule 3)
+- [#81](https://github.com/berkes/vormen/issues/81) — `withFoo()` builder prefix
+  (rule 2)
+- [#83](https://github.com/berkes/vormen/issues/83) — copy-on-write vs mutable
+  builders (rule 6)
+- [#84](https://github.com/berkes/vormen/issues/84) — duplicate ways to use the
+  API: `Settings.get()` vs `settings.seed`, `toObject()` vs `asRecord()`, CLI
+  flag prefixes (rules 1, 5)
 
 - `Settings.parse()` instances allow both `settings.get("seed")` and
   `settings.seed` (rule 1, 5); `toObject()` duplicates `asRecord()`;

@@ -146,35 +146,35 @@ Deno.test("Random shuffle() handles empty and single-item arrays", () => {
 });
 
 Deno.test("Random point() returns a deterministic Point within the bbox", () => {
-  const point = rnd().point({ x: 0, y: 0, width: 10, height: 20 });
+  const point = rnd().point(0, 0, 10, 20);
   assertInstanceOf(point, Point);
   assertEquals(point.x, 5);
   assertEquals(point.y, 1);
 });
 
 Deno.test("Random point() respects the bbox offset", () => {
-  const point = rnd().point({ x: 100, y: 50, width: 10, height: 5 });
+  const point = rnd().point(100, 50, 10, 5);
   assertEquals(point.x, 105);
   assertEquals(point.y, 50);
 });
 
 Deno.test("Random point() with a float bbox returns floats within the bbox", () => {
-  const point = rnd().point({ x: 0.5, y: 0.5, width: 2.5, height: 3.5 });
+  const point = rnd().point(0.5, 0.5, 2.5, 3.5);
   assertAlmostEquals(point.x, 1.7003257882315665);
   assertAlmostEquals(point.y, 0.7194113216828555);
 });
 
 Deno.test("Random point() always lands inside the bbox", () => {
   const random = new Random("123");
-  const bbox = { x: 10, y: 20, width: 100, height: 50 };
+  const x = 10, y = 20, width = 100, height = 50;
   for (let i = 0; i < 1000; i++) {
-    const point = random.point(bbox);
+    const point = random.point(x, y, width, height);
     assert(
-      point.x >= bbox.x && point.x <= bbox.x + bbox.width,
+      point.x >= x && point.x <= x + width,
       `x ${point.x} out of bounds`,
     );
     assert(
-      point.y >= bbox.y && point.y <= bbox.y + bbox.height,
+      point.y >= y && point.y <= y + height,
       `y ${point.y} out of bounds`,
     );
   }

@@ -38,6 +38,11 @@ other tools, as those will break the project severely.
 
 ## Project guidelines
 
+- The public API follows one way to do things. The rules live in
+  [doc/design-philosophy.md](doc/design-philosophy.md): builder methods are
+  named after the attribute they set (`foo("bar")`, not `withFoo("bar")`),
+  boolean options are no-argument toggles, arguments are positional, and there
+  is only one way to use each part of the API.
 - We always write tests first. Each feature has at least an integration test.
   Each module has its own unit tests.
 - We always run `just check-all` to check all linting, formatting and tests.

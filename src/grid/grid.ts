@@ -401,7 +401,7 @@ export class Grid {
   /**
    * Convert grid to Svg JS group element so it can be displayed on the drawing for debug purposes
    */
-  toSvg(options: toSvgOptions): G {
+  toSvg(options: toSvgOptions = {}): G {
     const stroke = {
       color: "hsl(211, 70%, 70%)",
       width: 0.5,

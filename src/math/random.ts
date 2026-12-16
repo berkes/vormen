@@ -109,12 +109,17 @@ export class Random {
   }
 
   /**
-   * Returns a random point
+   * Returns a random point inside the given bounding box.
+   *
+   * @param x Left edge of the bounding box
+   * @param y Top edge of the bounding box
+   * @param width Width of the bounding box
+   * @param height Height of the bounding box
    */
-  point(bbox: { x: number; y: number; width: number; height: number }): Point {
+  point(x: number, y: number, width: number, height: number): Point {
     return new Point(
-      this.between(bbox.x, bbox.x + bbox.width),
-      this.between(bbox.y, bbox.y + bbox.height),
+      this.between(x, x + width),
+      this.between(y, y + height),
     );
   }
 }

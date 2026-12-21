@@ -33,15 +33,14 @@ const draw = (rawSettings) => {
   const settings = Settings.parse(defaults, rawSettings);
   // Create a drawing with a4 size, equal margins on all sides and a white background.
   const drawing = new Drawing().withStandardSize(StandardSize.A4).withMargin(20)
-    .withBackground(
-      "white",
-    );
+    .withBackgroundColor("white");
   // From this drawing, we extract the area that we can draw on.
   const canvas = drawing.build();
 
   // Another utility is a grid. This allows us to put stuff in a grid.
   // Here we creat a 8x9 grid, each cell is padded 4 units and cells are square.
-  const grid = new Grid().rows(9).columns(8).padding(4).squareCells();
+  const grid = new Grid().withRows(9).withCols(8).withPadding(4)
+    .withSquareCells();
 
   // Another utility is a seedable noise generator. Simplex noise.
   const noise = new Noise("seeeed");
@@ -50,7 +49,7 @@ const draw = (rawSettings) => {
   grid.cells().forEach((cell) => {
     // And finally we use the svg.js API to create some rectangles
     let square = canvas
-      .rect(cell.innerWidth, cell.innerHeight) // Use the grid to find the sizes of the squares
+      .rect(cell.width, cell.height) // Use the grid to find the sizes of the squares
       .fill("none")
       .stroke({ width: 1, color: "black" })
       .move(cell.x, cell.y) // Use the grid to position the square

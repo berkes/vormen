@@ -31,7 +31,6 @@ export { Text, TextBuilder } from "./typography/text.ts";
 export {
   Settings,
   type SettingsData,
-  type SettingsType,
   type SettingValue,
 } from "./settings/settings.ts";
 

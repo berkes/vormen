@@ -187,6 +187,3 @@ function parseValue(
   }
   return value;
 }
-
-// For backward compatibility, also export the type
-export type { SettingValue as SettingsType };

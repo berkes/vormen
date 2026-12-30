@@ -1,4 +1,5 @@
-import { G, Line, Rect, Text } from "@svgdotjs/svg.js";
+import { G, getWindow, Line, Rect, Text, withWindow } from "@svgdotjs/svg.js";
+import { createSVGWindow } from "svgdom";
 import { Direction } from "../primitives/direction.ts";
 import { Point } from "../primitives/point.ts";
 
@@ -417,6 +418,11 @@ export class Grid {
    * Convert grid to an SVG string for debug purposes
    */
   debug(options: GridDebugOptions = {}): string {
+    if (getWindow()) return this.serializeDebug(options);
+    return withWindow(createSVGWindow(), () => this.serializeDebug(options));
+  }
+
+  private serializeDebug(options: GridDebugOptions): string {
     const stroke = {
       color: "hsl(211, 70%, 70%)",
       width: 0.5,

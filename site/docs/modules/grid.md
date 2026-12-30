@@ -15,8 +15,9 @@ by y and then by x.
 
 ## Debug output
 
-`grid.debug()` returns a debug-only SVG string. Add it to a drawing with
-`canvas.svg(grid.debug())`. Debug output is not intended for plotters.
+`grid.debug()` returns a debug-only SVG string, with or without an initialized
+Drawing. Add it to a drawing with `canvas.svg(grid.debug())`. Debug output is
+not intended for plotters.
 
 ## Example
 

@@ -83,6 +83,12 @@ existing file is backed up to a timestamped name unless `backup=false`):
 deno run drawing.ts render --settings.filename=saves/drawing.svg
 ```
 
+## SVG output conventions
+
+- `svg()` returns actual artwork or plotter output as a string.
+- `debug()` returns debug-only SVG as a string.
+- `addTo(container)` inserts actual artwork into an svg.js container.
+
 ## Documentation
 
 The full documentation lives on the docs site:

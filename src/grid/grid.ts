@@ -414,9 +414,9 @@ export class Grid {
   }
 
   /**
-   * Convert grid to Svg JS group element so it can be displayed on the drawing for debug purposes
+   * Convert grid to an SVG string for debug purposes
    */
-  toSvg(options: toSvgOptions = {}): G {
+  debug(options: GridDebugOptions = {}): string {
     const stroke = {
       color: "hsl(211, 70%, 70%)",
       width: 0.5,
@@ -472,11 +472,11 @@ export class Grid {
       }
     }
 
-    return group;
+    return group.svg();
   }
 }
 
-interface toSvgOptions {
+interface GridDebugOptions {
   innerSpace?: boolean;
   numbering?: boolean;
 }

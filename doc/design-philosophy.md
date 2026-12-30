@@ -9,6 +9,9 @@ the old form is removed, not deprecated.
 
 - **One way to do things.** If an API can be used in two ways, one of them goes:
   one access path, one alias, one flag spelling, one conversion method.
+- **SVG output methods have distinct purposes.** `svg()` returns actual artwork
+  or plotter output as a string; `debug()` returns debug-only SVG as a string.
+  `addTo(container)` inserts actual artwork into an svg.js container.
 - **Builder methods are named after the attribute they set**: `foo("bar")`, not
   `withFoo("bar")` or `setFoo("bar")`.
 - **Boolean options are no-argument toggles**, in semantic pairs when both

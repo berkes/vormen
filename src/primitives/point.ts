@@ -141,6 +141,22 @@ export class Point {
       `fill="none" stroke="${color}" stroke-width="${strokeWidth}" stroke-linecap="round" />`;
   }
 
+  debug(
+    { color = "red", strokeWidth = 1, coordinates }: {
+      color?: string;
+      strokeWidth?: number;
+      coordinates?: "xy";
+    } = {},
+  ): string {
+    const label = coordinates === "xy"
+      ? `<text class="debug-point-coordinates" x="${this.x + 5}" y="${
+        this.y - 5
+      }" fill="${color}" stroke="none">${this.toString()}</text>`
+      : "";
+    return `<g class="debug-point"><path d="M ${this.x} ${this.y} L ${this.x} ${this.y}" ` +
+      `fill="none" stroke="${color}" stroke-width="${strokeWidth}" stroke-linecap="round" />${label}</g>`;
+  }
+
   /**
    * Returns a string representation of this point in the format "P(x, y)".
    */

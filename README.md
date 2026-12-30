@@ -98,6 +98,14 @@ travel; the stroke width controls only the visible dot diameter.
 canvas.svg(new Point(10, 20).svg({ color: "#c0392b", strokeWidth: 2 }));
 ```
 
+`Point.debug()` returns a separate debug-only group, red by default. Use
+`coordinates: "xy"` to add a coordinate label; debug groups never use the
+plottable `.dot` class.
+
+```ts
+canvas.svg(new Point(10, 20).debug({ coordinates: "xy" }));
+```
+
 ## Documentation
 
 The full documentation lives on the docs site:

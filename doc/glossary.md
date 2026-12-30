@@ -86,7 +86,9 @@ Point
   methods. `svg()` returns actual display and plotter output: a zero-length
   `<path class="dot">` with a round stroke cap. Converters can select `.dot`
   and emit pen down followed by pen up without XY travel. Stroke width controls
-  the visible dot diameter, not the path geometry.
+  the visible dot diameter, not the path geometry. `debug()` returns a separate
+  debug-only group, red by default, with optional `coordinates: "xy"` text; it
+  never uses the plottable `.dot` class.
 
 Primitives
 : Geometric primitives for vector mathematics. Contains Point and Vector.

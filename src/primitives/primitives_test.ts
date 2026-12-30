@@ -56,6 +56,24 @@ Deno.test("Point.svg() accepts color and stroke width overrides", () => {
   );
 });
 
+Deno.test("Point.debug() accepts color and stroke width overrides", () => {
+  const svg = new Point(3, 4).debug({ color: "#123456", strokeWidth: 2.5 });
+
+  assertEquals(
+    svg,
+    '<g class="debug-point"><path d="M 3 4 L 3 4" fill="none" stroke="#123456" stroke-width="2.5" stroke-linecap="round" /></g>',
+  );
+});
+
+Deno.test("Point.debug() can label the point coordinates", () => {
+  const svg = new Point(3, 4).debug({ coordinates: "xy" });
+
+  assertEquals(
+    svg,
+    '<g class="debug-point"><path d="M 3 4 L 3 4" fill="none" stroke="red" stroke-width="1" stroke-linecap="round" /><text class="debug-point-coordinates" x="8" y="-1" fill="red" stroke="none">P(3, 4)</text></g>',
+  );
+});
+
 Deno.test("Point.clamp() - within range returns the point unchanged", () => {
   const p = new Point(5, 5);
   const result = p.clamp(new Point(0, 0), new Point(10, 10));

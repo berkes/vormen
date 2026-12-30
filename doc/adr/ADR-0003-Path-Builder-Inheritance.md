@@ -45,9 +45,9 @@ keeps conversion between variants to plain point re-use.
 - `RoundedPathBuilder` (`src/path/rounded_path_builder.ts`) extends it, owns
   `withRounding()` and `withRoundingConstrained()`, and rounds every corner with
   a quadratic bezier curve.
-- `build()` is a template method: it appends the segments from the protected
-  `buildSegments()` extension point, plus `Z` when closed. Each subclass
-  implements only its own segment generation.
+- `build()` is a template method: it returns a Path containing the segments from
+  the protected `buildSegments()` extension point, plus `Z` when closed. Each
+  subclass implements only its own segment generation.
 - Builder methods return the polymorphic `this` type, so inherited methods keep
   returning the subclass while chaining.
 

@@ -1,5 +1,5 @@
 /**
- * HobbyPathBuilder - Building SVG path data strings with Hobby curves.
+ * HobbyPathBuilder - Building SVG paths with Hobby curves.
  *
  * Extends the PathBuilder from path_builder.ts: the points become the knots
  * of a smooth curve computed with John Hobby's algorithm (via the hobby-curve

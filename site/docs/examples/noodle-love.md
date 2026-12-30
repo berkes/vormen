@@ -67,7 +67,7 @@ function draw(rawSettings: SettingsData): string {
         new Point(cx + s, cy - s * 1.2),
         new Point(cx + s * 2, cy),
       ]).withClosed().build();
-      canvas.path(heart).fill("#c0392b");
+      canvas.add(heart.element().fill("#c0392b"));
       return;
     }
     const r = rand.pick([0, 90, 180, 270]) * (Math.PI / 180);

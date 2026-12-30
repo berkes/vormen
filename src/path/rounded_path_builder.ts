@@ -1,5 +1,5 @@
 /**
- * RoundedPathBuilder - Building SVG path data strings with rounded corners.
+ * RoundedPathBuilder - Building SVG paths with rounded corners.
  *
  * Extends the PathBuilder from path.ts: every point in the path becomes a
  * corner, drawn as a quadratic bezier curve with the configured radius.

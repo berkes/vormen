@@ -47,6 +47,7 @@ export { Line } from "./primitives/line.ts";
 
 // Path domain
 export {
+  Path,
   type PathArray,
   PathBuilder,
   type PathSegment,

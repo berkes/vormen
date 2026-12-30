@@ -363,8 +363,12 @@ Deno.test("Vector.debug() draws the line from the origin to the vector tip and t
   assertStringIncludes(svg, '<circle cx="0" cy="0" r="3"');
 });
 
-Deno.test("Vector.debug() accepts a custom stroke and marker size", () => {
-  const svg = new Vector(3, 4).debug({ width: 2, color: "blue" }, 5);
+Deno.test("Vector.debug() accepts flat color, stroke width, and marker size options", () => {
+  const svg = new Vector(3, 4).debug({
+    color: "blue",
+    strokeWidth: 2,
+    markerSize: 5,
+  });
   assertStringIncludes(svg, 'stroke="blue" stroke-width="2"');
   assertStringIncludes(svg, '<line x1="0" y1="0" x2="3" y2="4" />');
   assertStringIncludes(

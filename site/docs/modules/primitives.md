@@ -18,7 +18,9 @@ Vector is calculation-only; Point and Line also support SVG output.
 - **Vector**: Represents a 2D vector with x and y components. Provides
   operations like `length` (Euclidean magnitude), `normalized` (unit vector),
   `scale()` (scaling), `negate()` (reversal), and `dist()` (distance between
-  vectors), as well as linear interpolation via `Vector.lerp()`.
+  vectors), as well as linear interpolation via `Vector.lerp()`. `debug()`
+  returns a debug-only arrow string and accepts flat `color`, `strokeWidth`, and
+  `markerSize` options, defaulting to red, 1, and 3.
 
 The example calculation for finding a point at distance L from point b towards
 point a can be expressed as either:

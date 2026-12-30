@@ -1,3 +1,9 @@
+interface VectorDebugOptions {
+  color?: string;
+  strokeWidth?: number;
+  markerSize?: number;
+}
+
 /**
  * Vector - Geometric primitive for vector mathematics.
  *
@@ -150,7 +156,9 @@ export class Vector {
   /**
    * Present the vector as an arrow in SVG for debug purposes
    */
-  debug(stroke = { width: 1, color: "red" }, markerSize = 3): string {
+  debug(
+    { color = "red", strokeWidth = 1, markerSize = 3 }: VectorDebugOptions = {},
+  ): string {
     const angle = Math.atan2(this.y, this.x);
     const arrowCorners: [number, number][] = [
       [
@@ -163,9 +171,9 @@ export class Vector {
         this.y - markerSize * Math.sin(angle + Math.PI / 6),
       ],
     ];
-    return `<g class="debug-vector" stroke="${stroke.color}" stroke-width="${stroke.width}" fill="none"><line x1="0" y1="0" x2="${this.x}" y2="${this.y}" />
+    return `<g class="debug-vector" stroke="${color}" stroke-width="${strokeWidth}" fill="none"><line x1="0" y1="0" x2="${this.x}" y2="${this.y}" />
       <path d="M ${arrowCorners.map(([x, y]) => `${x},${y}`).join(" L ")}" />
-      <circle cx="0" cy="0" r="${markerSize}" stroke="none" fill="${stroke.color}" />
+      <circle cx="0" cy="0" r="${markerSize}" stroke="none" fill="${color}" />
     </g>`;
   }
 

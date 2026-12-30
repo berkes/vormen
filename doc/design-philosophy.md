@@ -9,9 +9,22 @@ the old form is removed, not deprecated.
 
 - **One way to do things.** If an API can be used in two ways, one of them goes:
   one access path, one alias, one flag spelling, one conversion method.
-- **SVG output methods have distinct purposes.** `svg()` returns actual artwork
-  or plotter output as a string; `element()` returns a fresh svg.js element tree
-  for manipulation and insertion; `debug()` returns debug-only SVG as a string.
+- **Output representations have distinct purposes.** Not every thing implements
+  every representation, and these method names are not aliases:
+  - `element()` returns a fresh svg.js element tree for manipulation and
+    insertion.
+  - `svg()` returns actual artwork or plotter output as a string, usually by
+    serializing `element()`.
+  - `debug()` returns a debug-only SVG fragment as a string, intended for a
+    debug group or layer rather than plottable artwork.
+  - `toString()` returns a concise, human-readable plain-text representation for
+    logging and debugging. It is not an alias for `svg()`. A thing with a
+    canonical text form uses that form: `Path.toString()` returns path data,
+    while `Point.toString()` returns `P(x, y)`.
+
+  Do not introduce aliases such as `toSvg()` or `debugElement()`. In particular,
+  `debug()` and `toString()` both support debugging, but return SVG and plain
+  text respectively.
 - **Builder methods are named after the attribute they set**: `foo("bar")`, not
   `withFoo("bar")` or `setFoo("bar")`.
 - **Boolean options are no-argument toggles**, in semantic pairs when both

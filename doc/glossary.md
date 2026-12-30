@@ -65,6 +65,14 @@ Metadata
   Creative Commons) plus the generator settings as JSON in the `vormen:`
   namespace.
 
+Output representation
+: A view or serialization of a thing for a specific purpose. `element()`
+  returns a fresh svg.js element tree; `svg()` returns artwork or plotter output
+  as a string; `debug()` returns a debug-only SVG fragment as a string; and
+  `toString()` returns human-readable plain text for logging, or the thing's
+  canonical text form such as Path data. Not every thing implements every
+  representation. See [design philosophy](design-philosophy.md).
+
 Path
 : A built SVG path, produced by PathBuilder (angular paths with straight
   lines), RoundedPathBuilder (paths with rounded corners) and HobbyPathBuilder

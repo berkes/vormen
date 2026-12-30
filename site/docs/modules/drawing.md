@@ -44,15 +44,23 @@ Calling `build()` locks the drawing it is called on. Builder methods called on a
 locked drawing log a warning to the console: they return a new, unlocked
 `Drawing`, but cannot change what the earlier `build()` produced.
 
-## SVG output conventions
+## Output representations
 
+Renderable things use distinct method names for distinct output representations.
+Not every thing implements every representation:
+
+- `element()` returns a fresh svg.js element tree for manipulation and insertion.
 - `svg()` returns actual artwork or plotter output as a string.
-- `element()` returns a fresh svg.js element tree for manipulation and
-  insertion.
-- `debug()` returns debug-only SVG as a string.
+- `debug()` returns a debug-only SVG fragment as a string, intended for a debug
+  group or layer rather than plottable artwork.
+- `toString()` returns concise, human-readable plain text for logging and
+  debugging. A thing with a canonical text form uses that form: `Path.toString()`
+  returns path data, while `Point.toString()` returns `P(x, y)`.
 
-`element()` and delegating `svg()` methods use svg.js's initialized DOM window;
-constructing a `Drawing` initializes it for you.
+These methods are not aliases. In particular, `debug()` returns an SVG fragment,
+whereas `toString()` returns plain text. `element()` and delegating `svg()`
+methods use svg.js's initialized DOM window; constructing a `Drawing` initializes
+it for you.
 
 ## Example
 

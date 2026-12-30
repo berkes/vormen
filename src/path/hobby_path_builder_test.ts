@@ -79,8 +79,8 @@ Deno.test("withClosed returns a distinct builder and leaves the original unchang
 
   assertNotStrictEquals(closed, builder);
   assert(closed instanceof HobbyPathBuilder);
-  assert(!builder.build().toString().includes("Z"));
-  assert(closed.build().toString().includes("Z"));
+  assert(!builder.build().pathData().includes("Z"));
+  assert(closed.build().pathData().includes("Z"));
 });
 
 Deno.test("withSorted returns a distinct HobbyPathBuilder with Hilbert-sorted points", () => {
@@ -99,7 +99,7 @@ Deno.test("withSorted returns a distinct HobbyPathBuilder with Hilbert-sorted po
   assert(sorted instanceof HobbyPathBuilder);
   assertEquals(sorted.points, [p(0, 0), p(1, 0), p(1, 1), p(0, 1), p(3, 0)]);
   // The curve still starts at the first sorted point
-  assert(sorted.build().toString().startsWith("M0 0"));
+  assert(sorted.build().pathData().startsWith("M0 0"));
   assertEquals(builder.points, [p(3, 0), p(0, 1), p(1, 0), p(0, 0), p(1, 1)]);
 });
 
@@ -134,7 +134,7 @@ Deno.test("HobbyPathBuilder created from PathBuilder points", () => {
 Deno.test("build() with two points", async (t) => {
   const builder = new HobbyPathBuilder([p(0, 0), p(10, 0)]);
 
-  await t.assertSnapshot(builder.build().toString());
+  await t.assertSnapshot(builder.build().pathData());
 });
 
 Deno.test("build() on a curve", async (t) => {
@@ -145,12 +145,12 @@ Deno.test("build() on a curve", async (t) => {
     p(0, 10),
   ]);
 
-  await t.assertSnapshot(builder.build().toString());
+  await t.assertSnapshot(builder.build().pathData());
 });
 
 Deno.test("build() with closed path", async (t) => {
   const builder = new HobbyPathBuilder([p(0, 0), p(10, 0), p(10, 10), p(0, 10)])
     .withClosed();
 
-  await t.assertSnapshot(builder.build().toString());
+  await t.assertSnapshot(builder.build().pathData());
 });

@@ -75,13 +75,15 @@ Use these method names only for their assigned representation:
 - `svg()` returns actual artwork or plotter output as a string.
 - `debug()` returns a debug-only SVG fragment as a string, for a debug group or
   layer rather than plottable artwork.
-- `toString()` returns concise, human-readable plain text for logging and
-  debugging. A thing with a canonical text form uses that form, such as path
-  data for Path; it is not an alias for `svg()`.
+- `toString()` returns a concise log summary in `Thing(attr: value, ...)` form.
+  Each class hardcodes important public or publicly derived attributes in a
+  stable order; private attributes are excluded. It is not an alias for `svg()`.
 
 Not every thing implements all four. `debug()` and `toString()` are different:
-SVG fragment versus plain text. Do not add aliases such as `toSvg()` or
-`debugElement()`. See [doc/design-philosophy.md](doc/design-philosophy.md).
+SVG fragment versus plain text. Canonical domain data gets a specific accessor,
+such as `Path.pathData()` for SVG path data, instead of overloading
+`toString()`. Do not add aliases such as `toSvg()` or `debugElement()`. See
+[doc/design-philosophy.md](doc/design-philosophy.md).
 
 ## Strong DONT's
 

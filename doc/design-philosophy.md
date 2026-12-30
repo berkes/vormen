@@ -17,10 +17,14 @@ the old form is removed, not deprecated.
     serializing `element()`.
   - `debug()` returns a debug-only SVG fragment as a string, intended for a
     debug group or layer rather than plottable artwork.
-  - `toString()` returns a concise, human-readable plain-text representation for
-    logging and debugging. It is not an alias for `svg()`. A thing with a
-    canonical text form uses that form: `Path.toString()` returns path data,
-    while `Point.toString()` returns `P(x, y)`.
+  - `toString()` returns a concise log summary in `Thing(attr: value, ...)`
+    form. Each class hardcodes important public or publicly derived attributes
+    in a stable order; private attributes are excluded. It is not an alias for
+    `svg()` or a canonical data serializer.
+
+  Canonical domain data gets a specific accessor instead of overloading
+  `toString()`. For example, `Path.pathData()` returns SVG path data, while
+  `Path.toString()` returns `Path(points: 3, closed: true)`.
 
   Do not introduce aliases such as `toSvg()` or `debugElement()`. In particular,
   `debug()` and `toString()` both support debugging, but return SVG and plain

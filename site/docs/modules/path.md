@@ -7,10 +7,12 @@ Building SVG paths from points, as defined in the
 [w3c SVG Spec on PathData](https://www.w3.org/TR/SVG/paths.html#PathData).
 Contains the Path, PathBuilder, RoundedPathBuilder and HobbyPathBuilder classes.
 
-- **Path**: The thing returned by `build()`. `array()` exposes its segments for
-  path-intersection, `toString()` returns its path data, `element()` returns a
-  fresh svg.js path for manipulation and insertion, and `svg()` serializes that
-  element to a string.
+- **Path**: The thing returned by `build()`. `points` exposes the source points
+  and `closed` is derived from the segments. `array()` exposes those segments
+  for path-intersection, `pathData()` returns SVG path data, and `toString()`
+  returns a `Path(points: N, closed: boolean)` log summary. `element()` returns
+  a fresh svg.js path for manipulation and insertion, and `svg()` serializes
+  that element to a string.
 - **PathBuilder**: Builds an angular path (straight line segments) from a list
   of points. Uses the builder pattern: `new PathBuilder(points)`, optionally
   `.withClosed()` to close the path, then `.build()` returns a Path.

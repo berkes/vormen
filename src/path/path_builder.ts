@@ -49,22 +49,36 @@ function renderSegment([command, ...args]: PathSegment): string {
 }
 
 export class Path {
+  private _points: Point[];
   private _segments: PathArray;
 
-  constructor(segments: PathArray) {
+  constructor(points: Point[], segments: PathArray) {
+    this._points = points;
     this._segments = segments;
+  }
+
+  get points(): Point[] {
+    return this._points;
+  }
+
+  get closed(): boolean {
+    return this.array().at(-1)?.[0] === "Z";
   }
 
   array(): PathArray {
     return this._segments;
   }
 
-  toString(): string {
+  pathData(): string {
     return this._segments.map(renderSegment).join("");
   }
 
+  toString(): string {
+    return `Path(points: ${this.points.length}, closed: ${this.closed})`;
+  }
+
   element(): SvgPath {
-    return new SvgPath().plot(this.toString());
+    return new SvgPath().plot(this.pathData());
   }
 
   svg(): string {
@@ -182,7 +196,7 @@ export class PathBuilder {
    * Build the path from its segments.
    */
   build(): Path {
-    return new Path(this.array());
+    return new Path(this.points, this.array());
   }
 
   /**

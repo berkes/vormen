@@ -436,11 +436,11 @@ export class Drawing {
       const probe = builder.build();
       // Align with left or right margin
       const x = atRight
-        ? this._width - inset - probe.width - margin.right
+        ? this.outerWidth - inset - probe.width - margin.right
         : inset + margin.left;
       const y = atTop
         ? inset + probe.ascent
-        : this.height - inset - probe.descent;
+        : this.outerHeight - inset - probe.descent;
       draw.add(builder.x(x).y(y).build().element().id("metadata_caption"));
     }
 

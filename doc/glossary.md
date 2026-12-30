@@ -134,9 +134,10 @@ Stroke font
 Text
 : A plottable text element: a single-line string rendered as pen-stroke paths
   with a stroke font, the Vormen-wide equivalent of svg.js `text()`. Built
-  with `TextBuilder`, added to an svg.js container with
-  `text.addTo(container)`. Position follows SVG text semantics: `x` is the
-  left edge, `y` is the baseline, `size` is the cap height. Rendered as one
+  with `TextBuilder`. `element()` returns a fresh svg.js group, added with
+  `canvas.add(text.element())`; `svg()` serializes it to a string. Position
+  follows SVG text semantics: `x` is the left edge, `y` is the baseline, `size`
+  is the cap height. Rendered as one
   stroked, unfilled `<path>` per glyph inside a `<g>`; pen-up travel is an `M`
   move or a separate element.
 

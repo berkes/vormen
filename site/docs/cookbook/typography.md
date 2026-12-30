@@ -37,7 +37,7 @@ function draw(rawSettings: SettingsData): string {
     .withSize(360, 160)
     .withBackground("#ffffff");
   const canvas = drawing.build();
-  new TextBuilder()
+  canvas.add(new TextBuilder()
     .content(settings.text)
     .font(SvgFont.named("EMSTech"))
     .size(settings.size)
@@ -46,7 +46,7 @@ function draw(rawSettings: SettingsData): string {
     .color("#222222")
     .strokeWidth(1)
     .build()
-    .addTo(canvas);
+    .element());
   return drawing.svg();
 }
 

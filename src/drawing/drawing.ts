@@ -441,7 +441,7 @@ export class Drawing {
       const y = atTop
         ? inset + probe.ascent
         : this.height - inset - probe.descent;
-      builder.x(x).y(y).build().addTo(draw).id("metadata_caption");
+      draw.add(builder.x(x).y(y).build().element().id("metadata_caption"));
     }
 
     return margin_group;

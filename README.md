@@ -86,8 +86,9 @@ deno run drawing.ts render --settings.filename=saves/drawing.svg
 ## SVG output conventions
 
 - `svg()` returns actual artwork or plotter output as a string.
+- `element()` returns a fresh svg.js element tree for manipulation and
+  insertion.
 - `debug()` returns debug-only SVG as a string.
-- `addTo(container)` inserts actual artwork into an svg.js container.
 
 `Point.element()` returns a fresh svg.js zero-length `<path class="dot">` with a
 round stroke cap; `Point.svg()` serializes it to a string. Add the element to a

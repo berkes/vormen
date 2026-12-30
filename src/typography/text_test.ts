@@ -70,7 +70,7 @@ Deno.test("Text.place matches the font's layout", () => {
   assertEquals(text.place(), tech.place("AB", 11, 1));
 });
 
-Deno.test("addTo adds one stroked, unfilled path per glyph in a translated group", () => {
+Deno.test("element() and svg() expose one stroked, unfilled path per glyph in a translated group", () => {
   const svg = SVG(svgElement());
   const canvas = svg.group();
   const text = new TextBuilder()
@@ -82,7 +82,8 @@ Deno.test("addTo adds one stroked, unfilled path per glyph in a translated group
     .strokeWidth(0.7)
     .build();
 
-  const group = text.addTo(canvas).id("my-text");
+  const group = text.element().id("my-text");
+  canvas.add(group);
 
   const out = svg.svg();
   assertStringIncludes(
@@ -109,6 +110,7 @@ Deno.test("addTo adds one stroked, unfilled path per glyph in a translated group
   assertStringIncludes(out, `stroke-width="${0.7 / scale}"`);
   // The group is the added element.
   assertEquals(group, canvas.children()[0]);
+  assertEquals(text.svg(), text.element().svg());
 });
 
 Deno.test("stroke width is not scaled by the glyph transform (illegibility regression)", () => {
@@ -116,7 +118,7 @@ Deno.test("stroke width is not scaled by the glyph transform (illegibility regre
   const canvas = svg.group();
   // size 100 -> scale 0.2; without the fix the path would render at width 0.2.
   const text = new TextBuilder().content("A").size(100).strokeWidth(1).build();
-  text.addTo(canvas);
+  canvas.add(text.element());
 
   const out = svg.svg();
   const { scale } = text.place();
@@ -125,10 +127,10 @@ Deno.test("stroke width is not scaled by the glyph transform (illegibility regre
   assert(!out.includes("vector-effect"), out);
 });
 
-Deno.test("addTo with empty content adds a group without a path", () => {
+Deno.test("element() with empty content adds a group without a path", () => {
   const svg = SVG(svgElement());
   const canvas = svg.group();
-  new TextBuilder().content("").build().addTo(canvas);
+  canvas.add(new TextBuilder().content("").build().element());
 
   const out = svg.svg();
   assert(!out.includes("<path"), out);

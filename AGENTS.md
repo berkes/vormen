@@ -66,6 +66,23 @@ other tools, as those will break the project severely.
   configuration records (Settings). If every attribute is required, the
   constructor is the builder.
 
+## Output representations
+
+Use these method names only for their assigned representation:
+
+- `element()` returns a fresh svg.js element tree for manipulation and
+  insertion.
+- `svg()` returns actual artwork or plotter output as a string.
+- `debug()` returns a debug-only SVG fragment as a string, for a debug group or
+  layer rather than plottable artwork.
+- `toString()` returns concise, human-readable plain text for logging and
+  debugging. A thing with a canonical text form uses that form, such as path
+  data for Path; it is not an alias for `svg()`.
+
+Not every thing implements all four. `debug()` and `toString()` are different:
+SVG fragment versus plain text. Do not add aliases such as `toSvg()` or
+`debugElement()`. See [doc/design-philosophy.md](doc/design-philosophy.md).
+
 ## Strong DONT's
 
 - NEVER delete ./saves or remove files from there. These might be artworks that

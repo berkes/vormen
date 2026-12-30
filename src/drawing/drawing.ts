@@ -327,6 +327,22 @@ export class Drawing {
     return new Point(this.width / 2, this.height / 2);
   }
 
+  /** Get the corners of the drawing area inside the margins */
+  get corners(): BoundingBox {
+    return {
+      topLeft: new Point(0, 0),
+      topRight: new Point(this.width, 0),
+      bottomLeft: new Point(0, this.height),
+      bottomRight: new Point(this.width, this.height),
+      width: this.width,
+      height: this.height,
+      left: 0,
+      right: this.width,
+      top: 0,
+      bottom: this.height,
+    };
+  }
+
   get outerHeight(): number {
     return this._height;
   }
@@ -594,3 +610,16 @@ export class Margin {
     return `Margin(left: ${this.left}, top: ${this.top}, right: ${this.right}, bottom: ${this.bottom})`;
   }
 }
+
+type BoundingBox = {
+  topLeft: Point;
+  topRight: Point;
+  bottomRight: Point;
+  bottomLeft: Point;
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+  width: number;
+  height: number;
+};

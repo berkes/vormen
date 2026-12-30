@@ -12,6 +12,7 @@ import { Drawing, Margin, StandardSize } from "./drawing.ts";
 import { CaptionBuilder } from "../metadata/caption.ts";
 import { MetadataBuilder } from "../metadata/metadata.ts";
 import { SvgFont } from "../typography/svg_font.ts";
+import { Point } from "../primitives/point.ts";
 import { assertExists } from "@std/assert/exists";
 
 /**
@@ -237,6 +238,34 @@ Deno.test("center is the middle of the drawing area inside the margins", () => {
 
   assertEquals(drawing.center.x, 130); // (300 - 10 - 30) / 2
   assertEquals(drawing.center.y, 170); // (400 - 20 - 40) / 2
+});
+
+Deno.test("corners returns the bounding box of the drawing area inside the margins", () => {
+  const drawing = new Drawing(svgElement())
+    .withSize(300, 400)
+    .withMargin(new Margin(10, 20, 30, 40));
+
+  const corners = drawing.corners;
+  assertEquals(corners.topLeft, new Point(0, 0));
+  assertEquals(corners.topRight, new Point(260, 0)); // 300 - 10 - 30
+  assertEquals(corners.bottomLeft, new Point(0, 340)); // 400 - 20 - 40
+  assertEquals(corners.bottomRight, new Point(260, 340));
+  assertEquals(corners.width, 260);
+  assertEquals(corners.height, 340);
+  assertEquals(corners.left, 0);
+  assertEquals(corners.right, 260);
+  assertEquals(corners.top, 0);
+  assertEquals(corners.bottom, 340);
+});
+
+Deno.test("corners with zero margin covers the full drawing", () => {
+  const drawing = new Drawing(svgElement()).withSize(300, 400);
+
+  const corners = drawing.corners;
+  assertEquals(corners.topLeft, new Point(0, 0));
+  assertEquals(corners.bottomRight, new Point(300, 400));
+  assertEquals(corners.width, 300);
+  assertEquals(corners.height, 400);
 });
 
 Deno.test("withMargin() offsets the margin group by the margin", () => {

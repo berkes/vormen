@@ -5,10 +5,13 @@ title: "Path: PathBuilder vs RoundedPathBuilder"
 
 import useBaseUrl from "@docusaurus/useBaseUrl";
 
-Build SVG path data from points. Left: `PathBuilder` with straight segments. Right: `RoundedPathBuilder` rounds every corner with a quadratic bezier (`withRounding(18)`).
+Build SVG paths from points. Left: `PathBuilder` with straight segments. Right:
+`RoundedPathBuilder` rounds every corner with a quadratic bezier
+(`withRounding(18)`).
 
-**Download:** <a href={useBaseUrl("/downloads/cookbook-path.ts")} download>cookbook-path.ts</a> — run it
-as described under [Download and run an example](/examples).
+**Download:** <a href={useBaseUrl("/downloads/cookbook-path.ts")}
+download>cookbook-path.ts</a> — run it as described under
+[Download and run an example](/examples).
 
 ```vorm name="cookbook-path"
 /**
@@ -41,15 +44,13 @@ function draw(): string {
   const right = base.map((p) => new Point(p.x + 190, p.y));
 
   const angular = new PathBuilder(left).withClosed().build();
-  const rounded = new RoundedPathBuilder(right).withRounding(18).withClosed(
-    true,
-  )
+  const rounded = new RoundedPathBuilder(right).withRounding(18).withClosed()
     .build();
 
-  canvas.path(angular).fill("none").stroke({ color: "#333", width: 2 });
-  canvas.path(rounded)
+  canvas.add(angular.element().fill("none").stroke({ color: "#333", width: 2 }));
+  canvas.add(rounded.element()
     .fill("rgba(91, 75, 138, 0.15)")
-    .stroke({ color: "#5b4b8a", width: 2 });
+    .stroke({ color: "#5b4b8a", width: 2 }));
 
   return drawing.svg();
 }

@@ -52,8 +52,8 @@ Deno.test("withClosed returns a distinct builder and leaves the original unchang
   const result = builder.withClosed();
 
   assertNotStrictEquals(result, builder);
-  assertEquals(builder.build(), "M0 0L0 0L10 10");
-  assertEquals(result.build(), "M0 0L0 0L10 10Z");
+  assertEquals(builder.build().toString(), "M0 0L0 0L10 10");
+  assertEquals(result.build().toString(), "M0 0L0 0L10 10Z");
 });
 
 Deno.test("withOpen undoes a previous withClosed", () => {
@@ -61,8 +61,8 @@ Deno.test("withOpen undoes a previous withClosed", () => {
   const result = builder.withOpen();
 
   assertNotStrictEquals(result, builder);
-  assertEquals(builder.build(), "M0 0L0 0L10 10Z");
-  assertEquals(result.build(), "M0 0L0 0L10 10");
+  assertEquals(builder.build().toString(), "M0 0L0 0L10 10Z");
+  assertEquals(result.build().toString(), "M0 0L0 0L10 10");
 });
 
 Deno.test("withSorted returns a distinct builder with points in Hilbert curve order and leaves the original unchanged", () => {
@@ -79,9 +79,9 @@ Deno.test("withSorted returns a distinct builder with points in Hilbert curve or
 
   assertNotStrictEquals(result, builder);
   assertEquals(result.points, [p(0, 0), p(1, 0), p(1, 1), p(0, 1), p(3, 0)]);
-  assertEquals(result.build(), "M0 0L0 0L1 0L1 1L0 1L3 0");
+  assertEquals(result.build().toString(), "M0 0L0 0L1 0L1 1L0 1L3 0");
   assertEquals(builder.points, [p(3, 0), p(0, 1), p(1, 0), p(0, 0), p(1, 1)]);
-  assertEquals(builder.build(), "M3 0L3 0L0 1L1 0L0 0L1 1");
+  assertEquals(builder.build().toString(), "M3 0L3 0L0 1L1 0L0 0L1 1");
 });
 
 Deno.test("withSorted chains with other builder methods", () => {
@@ -91,7 +91,7 @@ Deno.test("withSorted chains with other builder methods", () => {
     .withClosed();
 
   assertEquals(builder.points, [p(0, 0), p(1, 1), p(1, 0)]);
-  assertEquals(builder.build(), "M0 0L0 0L1 1L1 0Z");
+  assertEquals(builder.build().toString(), "M0 0L0 0L1 1L1 0Z");
 });
 
 Deno.test("push returns a distinct builder and leaves the original unchanged", () => {
@@ -219,28 +219,28 @@ Deno.test("indexOf returns -1 for non-existent point", () => {
 
 Deno.test("build() with no rounding produces simple path", async (t) => {
   const builder = new PathBuilder([p(0, 0), p(10, 0), p(10, 10)]);
-  const result = builder.build();
+  const result = builder.build().toString();
 
   await t.assertSnapshot(result);
 });
 
 Deno.test("build() with single point", async (t) => {
   const builder = new PathBuilder([p(5, 5)]);
-  const result = builder.build();
+  const result = builder.build().toString();
 
   await t.assertSnapshot(result);
 });
 
 Deno.test("build() with two points", async (t) => {
   const builder = new PathBuilder([p(0, 0), p(10, 10)]);
-  const result = builder.build();
+  const result = builder.build().toString();
 
   await t.assertSnapshot(result);
 });
 
 Deno.test("build() with closed path", async (t) => {
   const builder = new PathBuilder([p(0, 0), p(10, 0), p(10, 10)]).withClosed();
-  const result = builder.build();
+  const result = builder.build().toString();
 
   await t.assertSnapshot(result);
 });

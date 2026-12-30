@@ -46,6 +46,12 @@ Grid
 : A grid system for organizing cells in a drawing. Contains Grid and Cell
 classes.
 
+Line
+: A straight segment between two Points, with a derived length. `element()`
+  returns a fresh native svg.js `<line>` with configurable color and stroke
+  width; `svg()` serializes it to a string. Add it with
+  `canvas.add(line.element())`.
+
 Math
 : Calculation utilities, randomness, and noise generation. Contains
 constrain, Random, Noise, and Stringifiable.
@@ -60,15 +66,17 @@ Metadata
   namespace.
 
 Path
-: Building SVG path data strings from points. Contains the PathBuilder
-(angular paths with straight lines), RoundedPathBuilder (paths with
-rounded corners) and HobbyPathBuilder (smooth Hobby curves as cubic bezier
-segments) classes.
+: A built SVG path, produced by PathBuilder (angular paths with straight
+  lines), RoundedPathBuilder (paths with rounded corners) and HobbyPathBuilder
+  (smooth Hobby curves as cubic bezier segments). `array()` exposes its
+  segments, `toString()` returns its path data, `element()` returns a fresh
+  svg.js path for manipulation and insertion, and `svg()` serializes that
+  element to a string.
 
 PathArray
 : An SVG path in multi-dimensional array form: a list of path segments, each
   a command letter followed by its numbers, e.g. `[["M", 0, 0], ["L", 10, 10],
-  ["Z"]]`. Produced by `PathBuilder.array()`. Compatible with svg.js's
+  ["Z"]]`. Produced by `Path.array()`. Compatible with svg.js's
   `PathArrayAlias` and with path-intersection's `PathComponent`, so it can be
   passed to both without casts. See also Path.
 
@@ -92,7 +100,7 @@ Point
   class.
 
 Primitives
-: Geometric primitives for vector mathematics. Contains Point and Vector.
+: Geometric primitives for vector mathematics. Contains Point, Line, and Vector.
 
 RasterImage
 : Image manipulation and display.

@@ -1,16 +1,17 @@
 /**
- * Path - Building SVG path data strings from points.
+ * Path - Building SVG paths from points.
  *
- * This module provides the PathBuilder class to build Path Data Strings as
- * defined in
- * [https://www.w3.org/TR/SVG/paths.html#PathData](w3c SVG Spec on PathData)
+ * This module provides the Path thing and the PathBuilder class, using path
+ * data as defined in
+ * [https://www.w3.org/TR/SVG/paths.html#PathData](w3c SVG Spec on PathData).
  *
  * Features:
- * - Build a path from points
- * - Export the path as a PathArray (usable with svg.js and path-intersection)
+ * - Build a Path from points
+ * - Access segments as a PathArray (usable with svg.js and path-intersection)
+ * - Render a Path as a native svg.js element or an SVG string
  * - Utilities to get first, last, previous etc points
  */
-import type { PathCommand } from "@svgdotjs/svg.js";
+import { Path as SvgPath, type PathCommand } from "@svgdotjs/svg.js";
 import type { Point } from "../primitives/point.ts";
 import { hilbertSort } from "./hilbert_sort.ts";
 
@@ -45,6 +46,30 @@ function renderSegment([command, ...args]: PathSegment): string {
     );
   }
   return `${command}${pairs.join(",")}`;
+}
+
+export class Path {
+  private _segments: PathArray;
+
+  constructor(segments: PathArray) {
+    this._segments = segments;
+  }
+
+  array(): PathArray {
+    return this._segments;
+  }
+
+  toString(): string {
+    return this._segments.map(renderSegment).join("");
+  }
+
+  element(): SvgPath {
+    return new SvgPath().plot(this.toString());
+  }
+
+  svg(): string {
+    return this.element().svg();
+  }
 }
 
 export class PathBuilder {
@@ -154,10 +179,10 @@ export class PathBuilder {
   }
 
   /**
-   * Build the path data string, e.g. `M0 0L10 0L10 10Z`.
+   * Build the path from its segments.
    */
-  build(): string {
-    return this.array().map(renderSegment).join("");
+  build(): Path {
+    return new Path(this.array());
   }
 
   /**

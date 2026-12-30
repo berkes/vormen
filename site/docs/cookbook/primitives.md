@@ -5,7 +5,7 @@ title: "Primitives: Point and Vector"
 
 import useBaseUrl from "@docusaurus/useBaseUrl";
 
-`Point` and `Vector` are calculation tools, not drawn shapes. Here they compute a line between two points, a point 80 units from b towards a (`pointAtDistanceTowards`), and a point via vector math (`a.to(b).normalized.scale(-40)`).
+`Point` and `Vector` compute a line between two points, a point 80 units from b towards a (`pointAtDistanceTowards`), and a point via vector math (`a.to(b).normalized.scale(-40)`). `Point.element()` also renders the calculated points as plottable dots.
 
 **Download:** <a href={useBaseUrl("/downloads/cookbook-primitives.ts")} download>cookbook-primitives.ts</a> — run it
 as described under [Download and run an example](/examples).
@@ -14,9 +14,9 @@ as described under [Download and run an example](/examples).
 /**
  * Cookbook: Primitives — Point and Vector.
  *
- * Points and vectors are not drawn themselves; use them to calculate, then
- * draw the result. Here: a line between two points, a point at a distance
- * from b towards a, and a point derived by scaling the vector a->b.
+ * Here: a line between two points, a point at a distance from b towards a,
+ * and a point derived by scaling the vector a->b. The calculated points are
+ * drawn as dots with Point.element().
  */
 import { Drawing, Point, Vormen } from "@berkes/vormen";
 
@@ -33,11 +33,11 @@ function draw(): string {
 
   // A point 80 units from b towards a.
   const c = b.pointAtDistanceTowards(a, 80);
-  canvas.circle(8).fill("#c0392b").cx(c.x).cy(c.y);
+  canvas.add(c.element({ color: "#c0392b", strokeWidth: 16 }));
 
   // Same idea with vector math: start at b, walk 40 units along a->b.
   const d = b.add(a.to(b).normalized.scale(-40));
-  canvas.circle(5).fill("#2980b9").cx(d.x).cy(d.y);
+  canvas.add(d.element({ color: "#2980b9", strokeWidth: 10 }));
 
   return drawing.svg();
 }

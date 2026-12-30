@@ -1,4 +1,10 @@
+import { Path } from "@svgdotjs/svg.js";
 import { Vector } from "./vector.ts";
+
+interface PointSvgOptions {
+  color?: string;
+  strokeWidth?: number;
+}
 
 /**
  * Point - Geometric primitive for a point in 2D space.
@@ -129,6 +135,36 @@ export class Point {
       Math.min(Math.max(this.x, min.x), max.x),
       Math.min(Math.max(this.y, min.y), max.y),
     );
+  }
+
+  element(
+    { color = "black", strokeWidth = 1 }: PointSvgOptions = {},
+  ): Path {
+    return new Path()
+      .plot(`M ${this.x} ${this.y} L ${this.x} ${this.y}`)
+      .addClass("dot")
+      .fill("none")
+      .stroke({ color, width: strokeWidth, linecap: "round" });
+  }
+
+  svg(options: PointSvgOptions = {}): string {
+    return this.element(options).svg();
+  }
+
+  debug(
+    { color = "red", strokeWidth = 1, coordinates }: {
+      color?: string;
+      strokeWidth?: number;
+      coordinates?: "xy";
+    } = {},
+  ): string {
+    const label = coordinates === "xy"
+      ? `<text class="debug-point-coordinates" x="${this.x + 5}" y="${
+        this.y - 5
+      }" fill="${color}" stroke="none">${this.toString()}</text>`
+      : "";
+    return `<g class="debug-point"><path d="M ${this.x} ${this.y} L ${this.x} ${this.y}" ` +
+      `fill="none" stroke="${color}" stroke-width="${strokeWidth}" stroke-linecap="round" />${label}</g>`;
   }
 
   /**

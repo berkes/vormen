@@ -3,9 +3,8 @@ sidebar_position: 7
 title: Primitives
 ---
 
-Geometric primitives for vector mathematics. Contains Point and Vector. These
-are objects that aren't drawn, but typically used when simulating or calculating
-and then drawing the results.
+Geometric primitives for vector mathematics. Contains Point and Vector. Vector
+is calculation-only; Point also supports SVG output.
 
 - **Point**: Represents a point in 2D space with x and y coordinates. Provides
   methods for vector calculations like `to()` (creates a vector between points),
@@ -29,6 +28,26 @@ const back = a.to(b).normalized.scale(L).negate();
 const result = b.add(back);
 ```
 
+## Point output
+
+`Point.element()` returns a fresh svg.js zero-length `<path class="dot">` with a
+round stroke cap; `Point.svg()` serializes it to a string. Add the element to a
+drawing with `canvas.add(point.element())`. SVG-to-G-code converters can select
+`.dot` and emit pen down followed by pen up without XY travel; the stroke width
+controls only the visible dot diameter.
+
+```ts
+canvas.add(new Point(10, 20).element({ color: "#c0392b", strokeWidth: 2 }));
+```
+
+`Point.debug()` returns a separate debug-only group, red by default. Use
+`coordinates: "xy"` to add a coordinate label; debug groups never use the
+plottable `.dot` class.
+
+```ts
+canvas.svg(new Point(10, 20).debug({ coordinates: "xy" }));
+```
+
 ## Example
 
 Dedicated example: [Primitives cookbook page](/cookbook/primitives)
@@ -44,7 +63,7 @@ function draw(): string {
   const b = new Point(100, 20);
   canvas.line(a.x, a.y, b.x, b.y).stroke({ color: "#333", width: 2 });
   const c = b.pointAtDistanceTowards(a, 30);
-  canvas.circle(6).fill("#c0392b").cx(c.x).cy(c.y);
+  canvas.add(c.element({ color: "#c0392b", strokeWidth: 12 }));
   return drawing.svg();
 }
 

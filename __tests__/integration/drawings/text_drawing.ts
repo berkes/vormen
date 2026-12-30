@@ -32,7 +32,7 @@ const draw = (_rawSettings: SettingsData) => {
     .color("#333")
     .strokeWidth(0.8)
     .build();
-  text.addTo(canvas).id("label");
+  canvas.add(text.element().id("label"));
 
   return drawing.svg();
 };

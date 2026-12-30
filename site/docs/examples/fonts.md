@@ -79,7 +79,7 @@ function draw(rawSettings: SettingsData): string {
     const baseline = rowTop + rowHeight * 0.72;
 
     // The font's name as a small label in the left column.
-    new TextBuilder()
+    canvas.add(new TextBuilder()
       .content(font.name)
       .font(labelFont)
       .size(labelSize)
@@ -87,11 +87,11 @@ function draw(rawSettings: SettingsData): string {
       .y(baseline)
       .color("#999999")
       .build()
-      .addTo(canvas);
+      .element());
 
     // The sample line in the font itself. letterSpacing adds a little air on
     // top of the font's own per-glyph advance.
-    new TextBuilder()
+    canvas.add(new TextBuilder()
       .content(sample)
       .font(font)
       .size(settings.size)
@@ -100,7 +100,7 @@ function draw(rawSettings: SettingsData): string {
       .y(baseline)
       .color("#111111")
       .build()
-      .addTo(canvas);
+      .element());
 
     // A hairline under each row.
     canvas.line(0, rowTop + rowHeight, drawing.width, rowTop + rowHeight)

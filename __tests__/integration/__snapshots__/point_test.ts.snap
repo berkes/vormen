@@ -1,0 +1,5 @@
+export const snapshot = {};
+
+snapshot[`Point.element() adds a recognizable zero-travel dot to a Drawing 1`] = `'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="30" height="40" viewBox="0 0 30 40"><g id="margin_group" transform="matrix(1,0,0,1,0,0)"><path d="M 10 20 L 10 20" class="dot" fill="none" stroke-linecap="round" stroke-width="1" stroke="black"></path></g></svg>'`;
+
+snapshot[`Point.debug() adds debug output without creating a plottable dot 1`] = `'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="30" height="40" viewBox="0 0 30 40"><g id="margin_group" transform="matrix(1,0,0,1,0,0)"><g class="debug-point"><path d="M 10 20 L 10 20" fill="none" stroke="red" stroke-width="1" stroke-linecap="round"></path></g></g></svg>'`;

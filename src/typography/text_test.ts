@@ -1,4 +1,5 @@
 import { assert, assertEquals, assertStringIncludes } from "@std/assert";
+import { parse } from "@std/xml";
 import { registerWindow, SVG } from "@svgdotjs/svg.js";
 import { createSVGWindow } from "svgdom";
 import { SvgFont } from "./svg_font.ts";
@@ -70,7 +71,7 @@ Deno.test("Text.place matches the font's layout", () => {
   assertEquals(text.place(), tech.place("AB", 11, 1));
 });
 
-Deno.test("addTo adds one stroked, unfilled path per glyph in a translated group", () => {
+Deno.test("element() and svg() expose one stroked, unfilled path per glyph in a translated group", () => {
   const svg = SVG(svgElement());
   const canvas = svg.group();
   const text = new TextBuilder()
@@ -82,33 +83,47 @@ Deno.test("addTo adds one stroked, unfilled path per glyph in a translated group
     .strokeWidth(0.7)
     .build();
 
-  const group = text.addTo(canvas).id("my-text");
+  const group = text.element().id("my-text");
+  canvas.add(group);
 
   const out = svg.svg();
-  assertStringIncludes(
-    out,
-    '<g transform="matrix(1,0,0,1,7,42)" id="my-text">',
+  const doc = parse(out);
+  const canvasNode = doc.root.children[0];
+  assert(canvasNode.type === "element");
+  const groupNode = canvasNode.children[0];
+  assert(groupNode.type === "element");
+  assertEquals(groupNode.name.local, "g");
+  assertEquals(
+    groupNode.attributes["transform"],
+    "matrix(1,0,0,1,7,42)",
   );
+  assertEquals(groupNode.attributes["id"], "my-text");
+
   // One path per glyph, carrying the font's own path data and a
   // translate/scale transform. SVG fonts are y-up: baseline 0, negative
   // scaleY flips the font units into SVG's y-down.
   const { glyphs, scale } = text.place();
   assertEquals(glyphs.length, 2); // A and V
   assert(glyphs[1].x > glyphs[0].x, "expected the V placed after the A");
-  for (const glyph of glyphs) {
-    assertStringIncludes(out, `d="${glyph.d}"`);
-    assertStringIncludes(
-      out,
-      `transform="translate(${glyph.x} 0) scale(${scale} ${-scale})"`,
+  assertEquals(groupNode.children.length, glyphs.length);
+  for (const [index, glyph] of glyphs.entries()) {
+    const path = groupNode.children[index];
+    assert(path.type === "element");
+    assertEquals(path.name.local, "path");
+    assertEquals(path.attributes["d"], glyph.d);
+    assertEquals(
+      path.attributes["transform"],
+      `translate(${glyph.x} 0) scale(${scale} ${-scale})`,
     );
+    assertEquals(path.attributes["fill"], "none");
+    assertEquals(path.attributes["stroke"], "#123456");
+    // The glyph transform scales the path, so the stroke-width is pre-divided
+    // by the scale: effective width = 0.7 user units at any size.
+    assertEquals(path.attributes["stroke-width"], `${0.7 / scale}`);
   }
-  assertStringIncludes(out, 'fill="none"');
-  assertStringIncludes(out, 'stroke="#123456"');
-  // The glyph transform scales the path, so the stroke-width is pre-divided
-  // by the scale: effective width = 0.7 user units at any size.
-  assertStringIncludes(out, `stroke-width="${0.7 / scale}"`);
   // The group is the added element.
   assertEquals(group, canvas.children()[0]);
+  assertEquals(text.svg(), text.element().svg());
 });
 
 Deno.test("stroke width is not scaled by the glyph transform (illegibility regression)", () => {
@@ -116,7 +131,7 @@ Deno.test("stroke width is not scaled by the glyph transform (illegibility regre
   const canvas = svg.group();
   // size 100 -> scale 0.2; without the fix the path would render at width 0.2.
   const text = new TextBuilder().content("A").size(100).strokeWidth(1).build();
-  text.addTo(canvas);
+  canvas.add(text.element());
 
   const out = svg.svg();
   const { scale } = text.place();
@@ -125,10 +140,10 @@ Deno.test("stroke width is not scaled by the glyph transform (illegibility regre
   assert(!out.includes("vector-effect"), out);
 });
 
-Deno.test("addTo with empty content adds a group without a path", () => {
+Deno.test("element() with empty content adds a group without a path", () => {
   const svg = SVG(svgElement());
   const canvas = svg.group();
-  new TextBuilder().content("").build().addTo(canvas);
+  canvas.add(new TextBuilder().content("").build().element());
 
   const out = svg.svg();
   assert(!out.includes("<path"), out);

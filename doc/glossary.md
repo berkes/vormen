@@ -81,8 +81,18 @@ Palette
   loadPalette function; the `.gpl` parser is an internal implementation
   detail. See also Scheme.
 
+Point
+: A position in 2D space with x and y coordinates, with vector calculation
+  methods. `element()` returns a fresh svg.js zero-length `<path class="dot">`
+  with a round stroke cap for display and plotting; `svg()` serializes it to a
+  string. Converters can select `.dot` and emit pen down followed by pen up
+  without XY travel. Stroke width controls the visible dot diameter, not the
+  path geometry. `debug()` returns a separate debug-only group, red by default,
+  with optional `coordinates: "xy"` text; it never uses the plottable `.dot`
+  class.
+
 Primitives
-: Geometric primitives for vector mathematics. Contains Vector.
+: Geometric primitives for vector mathematics. Contains Point and Vector.
 
 RasterImage
 : Image manipulation and display.
@@ -124,9 +134,10 @@ Stroke font
 Text
 : A plottable text element: a single-line string rendered as pen-stroke paths
   with a stroke font, the Vormen-wide equivalent of svg.js `text()`. Built
-  with `TextBuilder`, added to an svg.js container with
-  `text.addTo(container)`. Position follows SVG text semantics: `x` is the
-  left edge, `y` is the baseline, `size` is the cap height. Rendered as one
+  with `TextBuilder`. `element()` returns a fresh svg.js group, added with
+  `canvas.add(text.element())`; `svg()` serializes it to a string. Position
+  follows SVG text semantics: `x` is the left edge, `y` is the baseline, `size`
+  is the cap height. Rendered as one
   stroked, unfilled `<path>` per glyph inside a `<g>`; pen-up travel is an `M`
   move or a separate element.
 

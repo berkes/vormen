@@ -21,13 +21,14 @@ const text = new TextBuilder()
   .letterSpacing(0)
   .build();
 
-text.addTo(canvas); // canvas is the group Drawing.build() returns
+canvas.add(text.element()); // canvas is the group Drawing.build() returns
 ```
 
-`addTo(container)` adds a `<g>` holding one stroked, unfilled `<path>` per glyph
-(each with a translate/scale transform that maps the font's y-up units into
-SVG's y-down): pen-up travel between strokes is an `M` move or a separate
-element, so every drawn line is a stroke the pen can follow. There is no SVG
+`element()` returns a `<g>` holding one stroked, unfilled `<path>` per glyph;
+`svg()` serializes that group to a string. Each glyph has a translate/scale
+transform that maps the font's y-up units into SVG's y-down: pen-up travel
+between strokes is an `M` move or a separate element, so every drawn line is a
+stroke the pen can follow. There is no SVG
 `<text>` in the output. `text.width`, `text.height`, `text.ascent` and
 `text.descent` give the rendered metrics. Text is single-line only, with no
 inline markup.
@@ -79,8 +80,8 @@ import { Drawing, SvgFont, TextBuilder, Vormen } from "@berkes/vormen";
 function draw(): string {
   const drawing = new Drawing().withSize(160, 80).withBackground("#fff");
   const canvas = drawing.build();
-  new TextBuilder().content("Aa 12").font(SvgFont.named("EMSTech")).size(24)
-    .x(15).y(55).color("#222").strokeWidth(1).build().addTo(canvas);
+  canvas.add(new TextBuilder().content("Aa 12").font(SvgFont.named("EMSTech")).size(24)
+    .x(15).y(55).color("#222").strokeWidth(1).build().element());
   return drawing.svg();
 }
 

@@ -15,7 +15,7 @@
  *   .x(10)
  *   .y(100)
  *   .build();
- * text.addTo(canvas);
+ * canvas.add(text.element());
  * ```
  *
  * The text renders as one stroked, unfilled `<path>` per glyph inside a `<g>`
@@ -27,7 +27,7 @@
  * Position follows SVG text semantics: `x` is the left edge of the text and
  * `y` is the baseline. `size` is the cap height in user units.
  */
-import type { Container, G } from "@svgdotjs/svg.js";
+import { G } from "@svgdotjs/svg.js";
 import { type PlacedGlyph, SvgFont } from "./svg_font.ts";
 
 /**
@@ -149,18 +149,15 @@ export class Text {
   }
 
   /**
-   * Add this text to an svg.js container as a `<g>` holding one stroked,
+   * Create this text as an unattached svg.js `<g>` holding one stroked,
    * unfilled `<path>` per glyph, translated to (x, y). Each glyph path carries
    * the transform that maps font units to user units (scale, and a y-flip for
    * y-up SVG fonts); its stroke-width is divided by that scale so the
    * effective stroke width stays `strokeWidth` in user units at any size.
    * Returns the group, so callers can set an id or further attributes on it.
-   *
-   * @param container The svg.js container to add the text to, e.g. the group
-   * Drawing.build() returns
    */
-  addTo(container: Container): G {
-    const group = container.group();
+  element(): G {
+    const group = new G();
     const { glyphs, scale } = this.place();
     const translateY = -this._font.baseline * scale;
     const scaleY = this._font.yUp ? -scale : scale;
@@ -183,8 +180,12 @@ export class Text {
           `translate(${glyph.x} ${translateY}) scale(${scale} ${scaleY})`,
         );
     }
-    group.transform({ translateX: this._x, translateY: this._y });
+    group.attr("transform", `matrix(1,0,0,1,${this._x},${this._y})`);
     return group;
+  }
+
+  svg(): string {
+    return this.element().svg();
   }
 }
 

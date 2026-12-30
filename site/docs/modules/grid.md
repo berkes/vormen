@@ -13,6 +13,12 @@ add paddings between cells and so on. `grid.intersections()` returns all points
 where the grid lines cross, including the outer edges, sorted in ascending order
 by y and then by x.
 
+## Debug output
+
+`grid.debug()` returns a debug-only SVG string, with or without an initialized
+Drawing. Add it to a drawing with `canvas.svg(grid.debug())`. Debug output is
+not intended for plotters.
+
 ## Example
 
 Dedicated example: [Grid cookbook page](/cookbook/grid)

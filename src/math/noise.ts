@@ -10,6 +10,8 @@ import type { Stringifiable } from "./types.ts";
  */
 class Noise {
   private _noise: NoiseFunction2D;
+  private _offsetX: number = 0;
+  private _offsetY: number = 0;
 
   constructor(seed: Stringifiable = "seed") {
     const prng = alea(seed);
@@ -25,7 +27,14 @@ class Noise {
    * @param axisScale - The scale of the axis. Defaults to 1.0.
    */
   get(x: number, y: number, axisScale: number = 1.0): number {
-    return this._noise(x * axisScale, y * axisScale);
+    const noiseX = (x * axisScale) + this._offsetX;
+    const noiseY = (y * axisScale) + this._offsetY;
+    return this._noise(noiseX, noiseY);
+  }
+
+  move(offsetX: number, offsetY: number) {
+    this._offsetX += offsetX;
+    this._offsetY += offsetY;
   }
 }
 

@@ -34,3 +34,28 @@ Deno.test("Noise get() stays within [-1, 1]", () => {
     }
   }
 });
+
+Deno.test("Noise move() shifts the sampled coordinates", () => {
+  const noise = new Noise("seed");
+  const before = noise.get(1, 2);
+  noise.move(10, 20);
+  const after = noise.get(1, 2);
+  assertNotEquals(before, after);
+  // After moving by (10, 20), sampling (1, 2) equals sampling (11, 22) before the move.
+  assertEquals(after, new Noise("seed").get(11, 22));
+});
+
+Deno.test("Noise move() accumulates offsets", () => {
+  const noise = new Noise("seed");
+  noise.move(5, 5);
+  noise.move(5, 5);
+  assertEquals(noise.get(1, 2), new Noise("seed").get(11, 12));
+});
+
+Deno.test("Noise move() does not affect other instances", () => {
+  const a = new Noise("seed");
+  const b = new Noise("seed");
+  a.move(10, 20);
+  assertEquals(a.get(1, 2), new Noise("seed").get(11, 22));
+  assertEquals(b.get(1, 2), new Noise("seed").get(1, 2));
+});

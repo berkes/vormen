@@ -46,9 +46,9 @@ Deno.test("Point.equals() checks equality", () => {
   assert(!a.equals(c));
 });
 
-Deno.test("Point.toString() returns formatted string", () => {
+Deno.test("Point.toString() returns a labeled log summary", () => {
   const p = new Point(3, 4);
-  assertEquals(p.toString(), "P(3, 4)");
+  assertEquals(p.toString(), "Point(x: 3, y: 4)");
 });
 
 Deno.test("Point.element() and Point.svg() expose the same configurable native dot", () => {
@@ -84,7 +84,7 @@ Deno.test("Point.debug() can label the point coordinates", () => {
 
   assertEquals(
     svg,
-    '<g class="debug-point"><path d="M 3 4 L 3 4" fill="none" stroke="red" stroke-width="1" stroke-linecap="round" /><text class="debug-point-coordinates" x="8" y="-1" fill="red" stroke="none">P(3, 4)</text></g>',
+    '<g class="debug-point"><path d="M 3 4 L 3 4" fill="none" stroke="red" stroke-width="1" stroke-linecap="round" /><text class="debug-point-coordinates" x="8" y="-1" fill="red" stroke="none">Point(x: 3, y: 4)</text></g>',
   );
 });
 
@@ -270,9 +270,9 @@ Deno.test("Vector.distY() - vertical distance", () => {
   assertEquals(a.distY(b), 3);
 });
 
-Deno.test("Vector.toString() returns formatted string", () => {
+Deno.test("Vector.toString() returns a labeled log summary", () => {
   const v = new Vector(3, 4);
-  assertEquals(v.toString(), "↗(3, 4)");
+  assertEquals(v.toString(), "Vector(x: 3, y: 4)");
 });
 
 Deno.test("Chained operations: pointAtDistanceFromEnd example", () => {

@@ -213,6 +213,14 @@ Deno.test("withSize() sizes the drawing and its viewBox", () => {
   assertEquals(svg.viewbox().toString(), "0 0 300 400");
 });
 
+Deno.test("Margin.toString() returns a labeled log summary", () => {
+  const margin = new Margin(10, 20, 30, 40);
+  assertEquals(
+    margin.toString(),
+    "Margin(left: 10, top: 20, right: 30, bottom: 40)",
+  );
+});
+
 Deno.test("withMargin() accepts a Margin", () => {
   const drawing = new Drawing(svgElement())
     .withSize(300, 400)

@@ -53,12 +53,14 @@ Not every thing implements every representation:
 - `svg()` returns actual artwork or plotter output as a string.
 - `debug()` returns a debug-only SVG fragment as a string, intended for a debug
   group or layer rather than plottable artwork.
-- `toString()` returns concise, human-readable plain text for logging and
-  debugging. A thing with a canonical text form uses that form: `Path.toString()`
-  returns path data, while `Point.toString()` returns `P(x, y)`.
+- `toString()` returns a concise log summary in `Thing(attr: value, ...)` form.
+  Each class hardcodes important public or publicly derived attributes in a
+  stable order; private attributes are excluded.
 
 These methods are not aliases. In particular, `debug()` returns an SVG fragment,
-whereas `toString()` returns plain text. `element()` and delegating `svg()`
+whereas `toString()` returns plain text. Canonical domain data gets a specific
+accessor: `Path.pathData()` returns SVG path data, while `Path.toString()`
+returns `Path(points: 3, closed: true)`. `element()` and delegating `svg()`
 methods use svg.js's initialized DOM window; constructing a `Drawing` initializes
 it for you.
 

@@ -178,9 +178,9 @@ export class Vector {
   }
 
   /**
-   * Returns a string representation of this vector in the format "↗(x, y)".
+   * Returns a labeled log summary of this vector.
    */
   toString(): string {
-    return `↗(${this.x}, ${this.y})`;
+    return `Vector(x: ${this.x}, y: ${this.y})`;
   }
 }

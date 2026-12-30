@@ -69,15 +69,19 @@ Output representation
 : A view or serialization of a thing for a specific purpose. `element()`
   returns a fresh svg.js element tree; `svg()` returns artwork or plotter output
   as a string; `debug()` returns a debug-only SVG fragment as a string; and
-  `toString()` returns human-readable plain text for logging, or the thing's
-  canonical text form such as Path data. Not every thing implements every
-  representation. See [design philosophy](design-philosophy.md).
+  `toString()` returns a concise `Thing(attr: value, ...)` log summary. Each
+  class hardcodes important public or publicly derived attributes; private
+  attributes are excluded. Canonical domain data uses a specific accessor, such
+  as `Path.pathData()`. Not every thing implements every representation. See
+  [design philosophy](design-philosophy.md).
 
 Path
 : A built SVG path, produced by PathBuilder (angular paths with straight
   lines), RoundedPathBuilder (paths with rounded corners) and HobbyPathBuilder
-  (smooth Hobby curves as cubic bezier segments). `array()` exposes its
-  segments, `toString()` returns its path data, `element()` returns a fresh
+  (smooth Hobby curves as cubic bezier segments). `points` exposes the source
+  points and `closed` is derived from the segments. `array()` exposes those
+  segments, `pathData()` returns SVG path data, and `toString()` returns a
+  `Path(points: N, closed: boolean)` log summary. `element()` returns a fresh
   svg.js path for manipulation and insertion, and `svg()` serializes that
   element to a string.
 

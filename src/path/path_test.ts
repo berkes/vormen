@@ -9,23 +9,25 @@ import { RoundedPathBuilder } from "./rounded_path_builder.ts";
 
 const p = (x: number, y: number) => new Point(x, y);
 
-Deno.test("Path exposes segments, path data, and fresh native elements", () => {
+Deno.test("Path exposes segments, path data, a log summary, and fresh native elements", () => {
   const window = createSVGWindow();
   registerWindow(window, window.document);
+  const points = [p(0, 0), p(10, 0), p(10, 10)];
   const segments: PathArray = [
     ["M", 0, 0],
     ["L", 10, 0],
     ["L", 10, 10],
     ["Z"],
   ];
-  const path = new Path(segments);
+  const path = new Path(points, segments);
   const element = path.element();
   const doc = parse(element.svg());
 
   assertEquals(path.array(), segments);
-  assertEquals(path.toString(), "M0 0L10 0L10 10Z");
+  assertEquals(path.pathData(), "M0 0L10 0L10 10Z");
+  assertEquals(path.toString(), "Path(points: 3, closed: true)");
   assertEquals(doc.root.name.local, "path");
-  assertEquals(doc.root.attributes["d"], path.toString());
+  assertEquals(doc.root.attributes["d"], path.pathData());
   assertNotStrictEquals(path.element(), element);
   assertEquals(path.svg(), element.svg());
 });
@@ -42,5 +44,6 @@ Deno.test("all path builders return a Path with their built segments", () => {
     const path: Path = builder.build();
     assert(path instanceof Path);
     assertEquals(path.array(), builder.array());
+    assertEquals(path.toString(), "Path(points: 3, closed: false)");
   }
 });

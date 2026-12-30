@@ -168,9 +168,9 @@ export class Point {
   }
 
   /**
-   * Returns a string representation of this point in the format "P(x, y)".
+   * Returns a labeled log summary of this point.
    */
   toString(): string {
-    return `P(${this.x}, ${this.y})`;
+    return `Point(x: ${this.x}, y: ${this.y})`;
   }
 }

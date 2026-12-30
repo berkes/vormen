@@ -111,10 +111,10 @@ export class Cell {
   }
 
   /**
-   * Convert cell to string representation
+   * Returns a labeled log summary of this cell.
    */
   toString(): string {
-    return `Cell(${this._row}, ${this._col}, x=${this._x}, y=${this._y}, w=${this._width}, h=${this._height})`;
+    return `Cell(row: ${this.row}, col: ${this.col}, x: ${this.x}, y: ${this.y}, width: ${this.width}, height: ${this.height})`;
   }
 }
 
@@ -408,10 +408,10 @@ export class Grid {
   }
 
   /**
-   * Convert grid to string representation
+   * Returns a labeled log summary of this grid's public attributes.
    */
   toString(): string {
-    return `Grid(${this._width}x${this._height}, ${this._nCols}cols x ${this._nRows}rows, padding=[${this._paddingTop},${this._paddingRight},${this._paddingBottom},${this._paddingLeft}])`;
+    return `Grid(width: ${this.width}, height: ${this.height}, numCols: ${this.numCols}, numRows: ${this.numRows})`;
   }
 
   /**

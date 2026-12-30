@@ -588,9 +588,9 @@ export class Margin {
   }
 
   /**
-   * Convert margin to string representation
+   * Returns a labeled log summary of this margin.
    */
   toString(): string {
-    return `Margin(${this.left}, ${this.top}, ${this.right}, ${this.bottom})`;
+    return `Margin(left: ${this.left}, top: ${this.top}, right: ${this.right}, bottom: ${this.bottom})`;
   }
 }

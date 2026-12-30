@@ -46,6 +46,15 @@ Deno.test("builder common", () => {
   assertEquals(grid.height, 400);
 });
 
+Deno.test("Grid.toString() returns a labeled public-attribute summary", () => {
+  const grid = new Grid().withSize(300, 400).withCols(10).withRows(20)
+    .withPadding(8);
+  assertEquals(
+    grid.toString(),
+    "Grid(width: 300, height: 400, numCols: 10, numRows: 20)",
+  );
+});
+
 Deno.test("withCols withRows negative", () => {
   const grid = new Grid().withCols(-10).withRows(-20);
   assertEquals(grid.numRows, 0);
@@ -124,27 +133,36 @@ Deno.test("Cell centerX and centerY", () => {
   assertEquals(cell.centerY, 5);
 });
 
+Deno.test("Cell.toString() returns a labeled log summary", () => {
+  const grid = new Grid().withSize(300, 400).withCols(10).withRows(10);
+  const cell = grid.cells()[0];
+  assertEquals(
+    cell.toString(),
+    "Cell(row: 0, col: 0, x: 0, y: 0, width: 30, height: 40)",
+  );
+});
+
 Deno.test("intersections()", () => {
   const grid = new Grid().withSize(30, 30).withCols(3).withRows(3);
   const intersections = grid.intersections();
   assertEquals(intersections.length, 16);
   assertEquals(intersections.map((p) => p.toString()), [
-    "P(0, 0)",
-    "P(10, 0)",
-    "P(20, 0)",
-    "P(30, 0)",
-    "P(0, 10)",
-    "P(10, 10)",
-    "P(20, 10)",
-    "P(30, 10)",
-    "P(0, 20)",
-    "P(10, 20)",
-    "P(20, 20)",
-    "P(30, 20)",
-    "P(0, 30)",
-    "P(10, 30)",
-    "P(20, 30)",
-    "P(30, 30)",
+    "Point(x: 0, y: 0)",
+    "Point(x: 10, y: 0)",
+    "Point(x: 20, y: 0)",
+    "Point(x: 30, y: 0)",
+    "Point(x: 0, y: 10)",
+    "Point(x: 10, y: 10)",
+    "Point(x: 20, y: 10)",
+    "Point(x: 30, y: 10)",
+    "Point(x: 0, y: 20)",
+    "Point(x: 10, y: 20)",
+    "Point(x: 20, y: 20)",
+    "Point(x: 30, y: 20)",
+    "Point(x: 0, y: 30)",
+    "Point(x: 10, y: 30)",
+    "Point(x: 20, y: 30)",
+    "Point(x: 30, y: 30)",
   ]);
 });
 
@@ -173,9 +191,9 @@ Deno.test("intersections() with padding uses outer cell size", () => {
     .withPadding(1);
   const intersections = grid.intersections();
   assertEquals(intersections.length, 16);
-  assertEquals(intersections[0].toString(), "P(0, 0)");
-  assertEquals(intersections[1].toString(), "P(10, 0)");
-  assertEquals(intersections[15].toString(), "P(30, 30)");
+  assertEquals(intersections[0].toString(), "Point(x: 0, y: 0)");
+  assertEquals(intersections[1].toString(), "Point(x: 10, y: 0)");
+  assertEquals(intersections[15].toString(), "Point(x: 30, y: 30)");
 });
 
 Deno.test("intersections() on empty grid", () => {

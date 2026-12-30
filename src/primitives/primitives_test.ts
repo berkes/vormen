@@ -32,6 +32,18 @@ Deno.test("Point.add() offsets point by vector", () => {
   assertEquals(result.y, 6);
 });
 
+Deno.test("Point.add() accepts any Position, not just Vector", () => {
+  const p = new Point(1, 2);
+  // A plain object with x/y works
+  const result = p.add({ x: 3, y: 4 });
+  assertEquals(result.x, 4);
+  assertEquals(result.y, 6);
+  // Another Point works too
+  const result2 = p.add(new Point(10, 20));
+  assertEquals(result2.x, 11);
+  assertEquals(result2.y, 22);
+});
+
 Deno.test("Point.dist() calculates distance", () => {
   const a = new Point(1, 2);
   const b = new Point(4, 6);

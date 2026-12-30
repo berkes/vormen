@@ -9,7 +9,7 @@
  * and the points are sorted by that distance. Points on the same cell keep
  * their original relative order (stable sort).
  */
-import type { Point } from "../primitives/point.ts";
+import type { Position } from "../interfaces/position.ts";
 
 /**
  * Distance along a Hilbert curve of side n (n a power of two) from the
@@ -40,7 +40,7 @@ function hilbertDistance(n: number, x: number, y: number): number {
  * Sort points along a Hilbert space-filling curve through their bounding
  * box. Returns a new array; the input is not modified.
  */
-export function hilbertSort(points: Point[]): Point[] {
+export function hilbertSort<T extends Position>(points: T[]): T[] {
   if (points.length < 2) {
     return [...points];
   }

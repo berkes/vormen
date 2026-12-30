@@ -38,6 +38,7 @@ export {
 export { almostEqual, constrain, map } from "./math/math.ts";
 export { Random } from "./math/random.ts";
 export { Noise } from "./math/noise.ts";
+export { hilbertSort } from "./math/hilbert_sort.ts";
 
 // Primitives domain
 export { Direction } from "./primitives/direction.ts";

@@ -13,7 +13,7 @@
  */
 import { Path as SvgPath, type PathCommand } from "@svgdotjs/svg.js";
 import type { Point } from "../primitives/point.ts";
-import { hilbertSort } from "./hilbert_sort.ts";
+import { hilbertSort } from "../math/hilbert_sort.ts";
 
 /**
  * PathSegment - a single segment of an SVG path: a command letter followed by

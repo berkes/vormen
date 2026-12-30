@@ -1,4 +1,5 @@
 import { Path } from "@svgdotjs/svg.js";
+import type { Position } from "../interfaces/position.ts";
 import { Vector } from "./vector.ts";
 
 interface PointSvgOptions {
@@ -66,7 +67,7 @@ export class Point {
    * const v = new Vector(3, 4);
    * const result = p.add(v); // Point(4, 6)
    */
-  add(v: Vector): Point {
+  add<T extends Position>(v: T): Point {
     return new Point(this.x + v.x, this.y + v.y);
   }
 

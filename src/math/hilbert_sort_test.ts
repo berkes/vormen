@@ -4,6 +4,7 @@
 import { hilbertSort } from "./hilbert_sort.ts";
 import { Point } from "../primitives/point.ts";
 import { assert, assertEquals } from "@std/assert";
+import type { Position } from "../interfaces/position.ts";
 
 // Helper to create points for readability
 const p = (x: number, y: number) => new Point(x, y);
@@ -76,6 +77,17 @@ Deno.test("hilbertSort handles negative and offset coordinates and does not modi
     p(-90, -50),
   ]);
   assertEquals(input, copy);
+});
+
+Deno.test("hilbertSort handles anything with coordinates", () => {
+  class Circle implements Position {
+    constructor(public x: number, public y: number, _radius: number = 10) {}
+  }
+  const input = [new Circle(-90, -50)];
+
+  assertEquals(hilbertSort(input), [
+    new Circle(-90, -50),
+  ]);
 });
 
 Deno.test("hilbertSort returns a copy for empty and single-point inputs", () => {

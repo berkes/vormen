@@ -102,3 +102,7 @@ tests or remove tests just to make the test green.
 
 - Omit trivial tests that are covered by linting and type checking (e.g.,
   constructors, getters, setters without business logic).
+- In unit tests, compare simple XML fragments as strings; parse complex XML and
+  assert against the doctree.
+- In integration and end-to-end tests, compare XML output with
+  `t.assertSnapshot()` rather than string assertions.

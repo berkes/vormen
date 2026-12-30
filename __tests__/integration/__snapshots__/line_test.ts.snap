@@ -1,0 +1,3 @@
+export const snapshot = {};
+
+snapshot[`Line.element() adds a configurable native line to a Drawing 1`] = `'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="30" height="40" viewBox="0 0 30 40"><g id="margin_group" transform="matrix(1,0,0,1,0,0)"><line x1="1" y1="2" x2="11" y2="12" fill="none" stroke-width="2.5" stroke="#123456"></line></g></svg>'`;

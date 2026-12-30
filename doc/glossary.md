@@ -46,6 +46,12 @@ Grid
 : A grid system for organizing cells in a drawing. Contains Grid and Cell
 classes.
 
+Line
+: A straight segment between two Points, with a derived length. `element()`
+  returns a fresh native svg.js `<line>` with configurable color and stroke
+  width; `svg()` serializes it to a string. Add it with
+  `canvas.add(line.element())`.
+
 Math
 : Calculation utilities, randomness, and noise generation. Contains
 constrain, Random, Noise, and Stringifiable.
@@ -92,7 +98,7 @@ Point
   class.
 
 Primitives
-: Geometric primitives for vector mathematics. Contains Point and Vector.
+: Geometric primitives for vector mathematics. Contains Point, Line, and Vector.
 
 RasterImage
 : Image manipulation and display.

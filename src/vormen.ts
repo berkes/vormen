@@ -43,6 +43,7 @@ export { Noise } from "./math/noise.ts";
 export { Direction } from "./primitives/direction.ts";
 export { Vector } from "./primitives/vector.ts";
 export { Point } from "./primitives/point.ts";
+export { Line } from "./primitives/line.ts";
 
 // Path domain
 export {

@@ -378,6 +378,26 @@ Deno.test("Vector.debug() renders the zero vector", () => {
   assertStringIncludes(svg, '<line x1="0" y1="0" x2="0" y2="0" />');
 });
 
+Deno.test("Line.element() and Line.svg() expose the same configurable native line", () => {
+  const window = createSVGWindow();
+  registerWindow(window, window.document);
+  const line = new Line(new Point(1, 2), new Point(11, 12));
+  const options = { color: "#123456", strokeWidth: 2.5 };
+  const element = line.element(options);
+  const doc = parse(element.svg());
+
+  assertEquals(doc.root.name.local, "line");
+  assertEquals(doc.root.attributes["x1"], "1");
+  assertEquals(doc.root.attributes["y1"], "2");
+  assertEquals(doc.root.attributes["x2"], "11");
+  assertEquals(doc.root.attributes["y2"], "12");
+  assertEquals(doc.root.attributes["fill"], "none");
+  assertEquals(doc.root.attributes["stroke"], "#123456");
+  assertEquals(doc.root.attributes["stroke-width"], "2.5");
+  assertNotStrictEquals(line.element(), element);
+  assertEquals(line.svg(options), element.svg());
+});
+
 Deno.test("Line.length - calculates length of line", () => {
   const line = new Line(new Point(0, 0), new Point(3, 4));
   assertEquals(line.length, 5);

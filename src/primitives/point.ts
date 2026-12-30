@@ -131,6 +131,16 @@ export class Point {
     );
   }
 
+  svg(
+    { color = "black", strokeWidth = 1 }: {
+      color?: string;
+      strokeWidth?: number;
+    } = {},
+  ): string {
+    return `<path class="dot" d="M ${this.x} ${this.y} L ${this.x} ${this.y}" ` +
+      `fill="none" stroke="${color}" stroke-width="${strokeWidth}" stroke-linecap="round" />`;
+  }
+
   /**
    * Returns a string representation of this point in the format "P(x, y)".
    */

@@ -47,6 +47,15 @@ Deno.test("Point.toString() returns formatted string", () => {
   assertEquals(p.toString(), "P(3, 4)");
 });
 
+Deno.test("Point.svg() accepts color and stroke width overrides", () => {
+  const svg = new Point(3, 4).svg({ color: "#123456", strokeWidth: 2.5 });
+
+  assertEquals(
+    svg,
+    '<path class="dot" d="M 3 4 L 3 4" fill="none" stroke="#123456" stroke-width="2.5" stroke-linecap="round" />',
+  );
+});
+
 Deno.test("Point.clamp() - within range returns the point unchanged", () => {
   const p = new Point(5, 5);
   const result = p.clamp(new Point(0, 0), new Point(10, 10));

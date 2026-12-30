@@ -81,8 +81,15 @@ Palette
   loadPalette function; the `.gpl` parser is an internal implementation
   detail. See also Scheme.
 
+Point
+: A position in 2D space with x and y coordinates, with vector calculation
+  methods. `svg()` returns actual display and plotter output: a zero-length
+  `<path class="dot">` with a round stroke cap. Converters can select `.dot`
+  and emit pen down followed by pen up without XY travel. Stroke width controls
+  the visible dot diameter, not the path geometry.
+
 Primitives
-: Geometric primitives for vector mathematics. Contains Vector.
+: Geometric primitives for vector mathematics. Contains Point and Vector.
 
 RasterImage
 : Image manipulation and display.

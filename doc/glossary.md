@@ -83,12 +83,13 @@ Palette
 
 Point
 : A position in 2D space with x and y coordinates, with vector calculation
-  methods. `svg()` returns actual display and plotter output: a zero-length
-  `<path class="dot">` with a round stroke cap. Converters can select `.dot`
-  and emit pen down followed by pen up without XY travel. Stroke width controls
-  the visible dot diameter, not the path geometry. `debug()` returns a separate
-  debug-only group, red by default, with optional `coordinates: "xy"` text; it
-  never uses the plottable `.dot` class.
+  methods. `element()` returns a fresh svg.js zero-length `<path class="dot">`
+  with a round stroke cap for display and plotting; `svg()` serializes it to a
+  string. Converters can select `.dot` and emit pen down followed by pen up
+  without XY travel. Stroke width controls the visible dot diameter, not the
+  path geometry. `debug()` returns a separate debug-only group, red by default,
+  with optional `coordinates: "xy"` text; it never uses the plottable `.dot`
+  class.
 
 Primitives
 : Geometric primitives for vector mathematics. Contains Point and Vector.

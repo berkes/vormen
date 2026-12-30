@@ -1,4 +1,10 @@
+import { Path } from "@svgdotjs/svg.js";
 import { Vector } from "./vector.ts";
+
+interface PointSvgOptions {
+  color?: string;
+  strokeWidth?: number;
+}
 
 /**
  * Point - Geometric primitive for a point in 2D space.
@@ -131,14 +137,18 @@ export class Point {
     );
   }
 
-  svg(
-    { color = "black", strokeWidth = 1 }: {
-      color?: string;
-      strokeWidth?: number;
-    } = {},
-  ): string {
-    return `<path class="dot" d="M ${this.x} ${this.y} L ${this.x} ${this.y}" ` +
-      `fill="none" stroke="${color}" stroke-width="${strokeWidth}" stroke-linecap="round" />`;
+  element(
+    { color = "black", strokeWidth = 1 }: PointSvgOptions = {},
+  ): Path {
+    return new Path()
+      .plot(`M ${this.x} ${this.y} L ${this.x} ${this.y}`)
+      .addClass("dot")
+      .fill("none")
+      .stroke({ color, width: strokeWidth, linecap: "round" });
+  }
+
+  svg(options: PointSvgOptions = {}): string {
+    return this.element(options).svg();
   }
 
   debug(

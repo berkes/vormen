@@ -10,10 +10,10 @@ is calculation-only; Point also supports SVG output.
   methods for vector calculations like `to()` (creates a vector between points),
   `add()` (offsets a point by a vector), `equals()` (compares points), and
   `pointAtDistanceTowards()` (finds a point at a specific distance towards
-  another point). `svg()` returns a zero-length `<path class="dot">` for display
-  and plotting; add it with `canvas.svg(point.svg())`. `debug()` returns a
-  separate debug-only group, red by default; pass `coordinates: "xy"` to include
-  a coordinate label.
+  another point). `element()` returns a fresh svg.js `<path class="dot">` for
+  display and plotting; add it with `canvas.add(point.element())`. `svg()`
+  serializes that element to a string. `debug()` returns a separate debug-only
+  group, red by default; pass `coordinates: "xy"` to include a coordinate label.
 - **Vector**: Represents a 2D vector with x and y components. Provides
   operations like `length` (Euclidean magnitude), `normalized` (unit vector),
   `scale()` (scaling), `negate()` (reversal), and `dist()` (distance between
@@ -46,7 +46,7 @@ function draw(): string {
   const b = new Point(100, 20);
   canvas.line(a.x, a.y, b.x, b.y).stroke({ color: "#333", width: 2 });
   const c = b.pointAtDistanceTowards(a, 30);
-  canvas.svg(c.svg({ color: "#c0392b", strokeWidth: 12 }));
+  canvas.add(c.element({ color: "#c0392b", strokeWidth: 12 }));
   return drawing.svg();
 }
 

@@ -8,9 +8,13 @@ import {
   assert,
   assertAlmostEquals,
   assertEquals,
+  assertNotStrictEquals,
   assertStringIncludes,
   assertThrows,
 } from "@std/assert";
+import { parse } from "@std/xml";
+import { registerWindow } from "@svgdotjs/svg.js";
+import { createSVGWindow } from "svgdom";
 
 Deno.test("Point.to() creates vector from this point to other", () => {
   const a = new Point(1, 2);
@@ -47,13 +51,23 @@ Deno.test("Point.toString() returns formatted string", () => {
   assertEquals(p.toString(), "P(3, 4)");
 });
 
-Deno.test("Point.svg() accepts color and stroke width overrides", () => {
-  const svg = new Point(3, 4).svg({ color: "#123456", strokeWidth: 2.5 });
+Deno.test("Point.element() and Point.svg() expose the same configurable native dot", () => {
+  const window = createSVGWindow();
+  registerWindow(window, window.document);
+  const point = new Point(3, 4);
+  const options = { color: "#123456", strokeWidth: 2.5 };
+  const element = point.element(options);
+  const doc = parse(element.svg());
 
-  assertEquals(
-    svg,
-    '<path class="dot" d="M 3 4 L 3 4" fill="none" stroke="#123456" stroke-width="2.5" stroke-linecap="round" />',
-  );
+  assertEquals(doc.root.name.local, "path");
+  assertEquals(doc.root.attributes["class"], "dot");
+  assertEquals(doc.root.attributes["d"], "M 3 4 L 3 4");
+  assertEquals(doc.root.attributes["fill"], "none");
+  assertEquals(doc.root.attributes["stroke"], "#123456");
+  assertEquals(doc.root.attributes["stroke-width"], "2.5");
+  assertEquals(doc.root.attributes["stroke-linecap"], "round");
+  assertNotStrictEquals(point.element(), element);
+  assertEquals(point.svg(options), element.svg());
 });
 
 Deno.test("Point.debug() accepts color and stroke width overrides", () => {

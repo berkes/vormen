@@ -89,13 +89,14 @@ deno run drawing.ts render --settings.filename=saves/drawing.svg
 - `debug()` returns debug-only SVG as a string.
 - `addTo(container)` inserts actual artwork into an svg.js container.
 
-`Point.svg()` returns a zero-length `<path class="dot">` with a round stroke
-cap. Add it to a drawing with `canvas.svg(point.svg())`. SVG-to-G-code
-converters can select `.dot` and emit pen down followed by pen up without XY
-travel; the stroke width controls only the visible dot diameter.
+`Point.element()` returns a fresh svg.js zero-length `<path class="dot">` with a
+round stroke cap; `Point.svg()` serializes it to a string. Add the element to a
+drawing with `canvas.add(point.element())`. SVG-to-G-code converters can select
+`.dot` and emit pen down followed by pen up without XY travel; the stroke width
+controls only the visible dot diameter.
 
 ```ts
-canvas.svg(new Point(10, 20).svg({ color: "#c0392b", strokeWidth: 2 }));
+canvas.add(new Point(10, 20).element({ color: "#c0392b", strokeWidth: 2 }));
 ```
 
 `Point.debug()` returns a separate debug-only group, red by default. Use

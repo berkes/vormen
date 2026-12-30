@@ -10,10 +10,7 @@ is calculation-only; Point also supports SVG output.
   methods for vector calculations like `to()` (creates a vector between points),
   `add()` (offsets a point by a vector), `equals()` (compares points), and
   `pointAtDistanceTowards()` (finds a point at a specific distance towards
-  another point). `element()` returns a fresh svg.js `<path class="dot">` for
-  display and plotting; add it with `canvas.add(point.element())`. `svg()`
-  serializes that element to a string. `debug()` returns a separate debug-only
-  group, red by default; pass `coordinates: "xy"` to include a coordinate label.
+  another point).
 - **Vector**: Represents a 2D vector with x and y components. Provides
   operations like `length` (Euclidean magnitude), `normalized` (unit vector),
   `scale()` (scaling), `negate()` (reversal), and `dist()` (distance between
@@ -29,6 +26,26 @@ const result = b.pointAtDistanceTowards(a, L);
 // Or using chained vector operations
 const back = a.to(b).normalized.scale(L).negate();
 const result = b.add(back);
+```
+
+## Point output
+
+`Point.element()` returns a fresh svg.js zero-length `<path class="dot">` with a
+round stroke cap; `Point.svg()` serializes it to a string. Add the element to a
+drawing with `canvas.add(point.element())`. SVG-to-G-code converters can select
+`.dot` and emit pen down followed by pen up without XY travel; the stroke width
+controls only the visible dot diameter.
+
+```ts
+canvas.add(new Point(10, 20).element({ color: "#c0392b", strokeWidth: 2 }));
+```
+
+`Point.debug()` returns a separate debug-only group, red by default. Use
+`coordinates: "xy"` to add a coordinate label; debug groups never use the
+plottable `.dot` class.
+
+```ts
+canvas.svg(new Point(10, 20).debug({ coordinates: "xy" }));
 ```
 
 ## Example

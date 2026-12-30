@@ -83,34 +83,6 @@ existing file is backed up to a timestamped name unless `backup=false`):
 deno run drawing.ts render --settings.filename=saves/drawing.svg
 ```
 
-## SVG output conventions
-
-- `svg()` returns actual artwork or plotter output as a string.
-- `element()` returns a fresh svg.js element tree for manipulation and
-  insertion.
-- `debug()` returns debug-only SVG as a string.
-
-`element()` and delegating `svg()` methods use svg.js's initialized DOM window;
-constructing a `Drawing` initializes it for you.
-
-`Point.element()` returns a fresh svg.js zero-length `<path class="dot">` with a
-round stroke cap; `Point.svg()` serializes it to a string. Add the element to a
-drawing with `canvas.add(point.element())`. SVG-to-G-code converters can select
-`.dot` and emit pen down followed by pen up without XY travel; the stroke width
-controls only the visible dot diameter.
-
-```ts
-canvas.add(new Point(10, 20).element({ color: "#c0392b", strokeWidth: 2 }));
-```
-
-`Point.debug()` returns a separate debug-only group, red by default. Use
-`coordinates: "xy"` to add a coordinate label; debug groups never use the
-plottable `.dot` class.
-
-```ts
-canvas.svg(new Point(10, 20).debug({ coordinates: "xy" }));
-```
-
 ## Documentation
 
 The full documentation lives on the docs site:

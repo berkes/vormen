@@ -44,6 +44,16 @@ Calling `build()` locks the drawing it is called on. Builder methods called on a
 locked drawing log a warning to the console: they return a new, unlocked
 `Drawing`, but cannot change what the earlier `build()` produced.
 
+## SVG output conventions
+
+- `svg()` returns actual artwork or plotter output as a string.
+- `element()` returns a fresh svg.js element tree for manipulation and
+  insertion.
+- `debug()` returns debug-only SVG as a string.
+
+`element()` and delegating `svg()` methods use svg.js's initialized DOM window;
+constructing a `Drawing` initializes it for you.
+
 ## Example
 
 Dedicated example: [Drawing cookbook page](/cookbook/drawing)

@@ -50,6 +50,14 @@ export class RoundedPathBuilder extends PathBuilder {
     return copy;
   }
 
+  translate(translateX: number, translateY: number): this {
+    const copy = this._copy();
+    copy._points = copy._points.map((point) =>
+      point.add({ x: translateX, y: translateY })
+    );
+    return copy;
+  }
+
   protected override buildSegments(): PathArray {
     const segments: PathArray = [];
     const lastIdx = this.points.length - 1;

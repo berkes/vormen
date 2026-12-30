@@ -87,7 +87,7 @@ export class Path {
 }
 
 export class PathBuilder {
-  private _points: Point[];
+  protected _points: Point[];
   protected _closed: boolean = false;
 
   constructor(points: Point[]) {

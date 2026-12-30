@@ -212,3 +212,32 @@ Deno.test("open path keeps begin and end at their exact start and end points", (
     "M0 0L8 0Q10 0,10 2L10 8Q10 10,8 10L0 10",
   );
 });
+
+Deno.test("translate returns a distinct builder with all points offset", () => {
+  const builder = new RoundedPathBuilder([p(0, 0), p(10, 0), p(10, 10)])
+    .withRounding(2);
+  const result = builder.translate(5, 3);
+
+  assertNotStrictEquals(result, builder);
+  assertEquals(result.points, [p(5, 3), p(15, 3), p(15, 13)]);
+  // Original is unchanged
+  assertEquals(builder.points, [p(0, 0), p(10, 0), p(10, 10)]);
+});
+
+Deno.test("translate preserves rounding configuration", () => {
+  const builder = new RoundedPathBuilder([p(0, 0), p(10, 0), p(10, 10)])
+    .withRounding(2)
+    .withRoundingConstrained();
+  const result = builder.translate(5, 5);
+
+  assert(result.build().pathData().includes("Q"));
+});
+
+Deno.test("translate chains with other builder methods", () => {
+  const builder = new RoundedPathBuilder([p(0, 0), p(10, 0)])
+    .translate(5, 5)
+    .withRounding(1)
+    .push(p(20, 5));
+
+  assertEquals(builder.points, [p(5, 5), p(15, 5), p(20, 5)]);
+});
